@@ -1,0 +1,13 @@
+[project]
+name = "membrane-optimization-lab"
+version = "0.1.0"
+description = "Binary gas membrane calculations and educational optimization"
+requires-python = ">=3.11"
+dependencies = ["streamlit>=1.40,<2", "plotly>=5.24,<7", "sympy>=1.13,<2", "scipy>=1.14,<2", "numpy>=2,<3", "pint>=0.24,<1", "pandas>=2.2,<4", "openpyxl>=3.1,<4"]
+
+[dependency-groups]
+dev = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
