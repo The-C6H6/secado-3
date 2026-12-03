@@ -1,5 +1,6 @@
 from dataclasses import asdict, replace
 import numpy as np
+import sympy as sp
 from scipy.optimize import brentq, minimize_scalar, least_squares
 from core.models import SolverConfig, finite
 from core.cut_expression import NAMES
@@ -56,15 +57,30 @@ def find_roots(function,lo=PHI_EPS,hi=1-PHI_EPS,config=SolverConfig()):
             unique.append(p)
     return unique
 
+def ensure_determining(feed,membrane,cut_spec):
+    """Reject algebraic constants after eliminating fixed inputs and balances."""
+    p,y=sp.symbols('physical_phi physical_y')
+    nf=sp.Rational(str(feed.n_f)); z=sp.Rational(str(feed.z))
+    reduced=sp.cancel(cut_spec.symbolic.xreplace({NAMES['n_f']:nf,NAMES['z']:z,NAMES['n_p']:nf*p,NAMES['n_r']:nf*(1-p),NAMES['n_a']:nf*p*y,NAMES['n_b']:nf*p*(1-y),NAMES['x_ra']:(z-p*y)/(1-p),NAMES['y_pa']:y}))
+    if membrane.alpha_star==1:
+        reduced=sp.cancel(reduced.subs({y:z,NAMES['alpha_ab']:1}))
+    if not reduced.free_symbols:
+        raise ValueError('Corte degenerado tras sustituir los balances; no determina φ.')
+
 def solve_at_theta(feed,membrane,cut_spec,theta,config=SolverConfig()):
     theta=finite(theta,'θ')
+    ensure_determining(feed,membrane,cut_spec)
     if cut_spec.symbolic==NAMES['n_p']/NAMES['n_f']:
-        return [solve_at_phi(feed,membrane,theta)] if 0<theta<1 else []
+        if not 0<theta<1:
+            return []
+        stage=solve_at_phi(feed,membrane,theta)
+        try:
+            cut_value(cut_spec,stage)
+        except ValueError:
+            return []
+        return [stage]
     def equation(phi):
         return cut_value(cut_spec,solve_at_phi(feed,membrane,phi))-theta
-    probes=[equation(p) for p in (.2,.4,.6,.8)]
-    if max(probes)-min(probes)<1e-13:
-        raise ValueError('Corte degenerado tras sustituir los balances; no determina φ.')
     return [replace(solve_at_phi(feed,membrane,p),theta=theta,method='búsqueda escalar por ramas') for p in find_roots(equation,config=config)]
 
 def residuals(values,feed,membrane,cut,theta):

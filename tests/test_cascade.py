@@ -22,3 +22,9 @@ def test_termination_guards():
     assert simulate_cascade(f,m,CascadeConfig(recompress=False)).status == "presión incompatible sin recompresión"
     assert simulate_cascade(f,m,CascadeConfig(minimum_flow=1e6)).status == "flujo mínimo incumplido"
     assert simulate_cascade(f,replace(m,pm_a=m.pm_b),CascadeConfig(mode="target")).status == "sin progreso"
+
+def test_exact_purity_is_not_satisfied_by_tolerance():
+    f,m=preset()
+    f=replace(f,z=1-1e-10)
+    result=simulate_cascade(f,m,CascadeConfig(mode='target',target=1, max_stages=1))
+    assert result.status not in ('alimentación cumple objetivo','objetivo alcanzado')

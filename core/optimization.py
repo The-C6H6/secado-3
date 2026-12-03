@@ -3,7 +3,7 @@ import numpy as np
 from scipy.optimize import minimize_scalar
 from core.models import StageResult, finite
 from core.cut_expression import CutSpec, NAMES
-from core.solver import cut_value, find_roots, PHI_EPS
+from core.solver import cut_value, find_roots, PHI_EPS, ensure_determining
 from core.membrane import solve_at_phi
 from core.equations import symbolic_model
 
@@ -22,6 +22,7 @@ def derivatives(feed,membrane,phi):
     return float(first),float(second)
 
 def optimize_stage(feed,membrane,cut_spec=CutSpec(),domain=(.1,.9),strategy='enrichment',minimum_flow=0,minimum_purity=0):
+    ensure_determining(feed,membrane,cut_spec)
     lo,hi=(finite(v,'rango') for v in domain)
     if lo>=hi or minimum_flow<0 or not 0<=minimum_purity<1:
         raise ValueError('Restricciones de optimización inválidas.')
@@ -62,9 +63,16 @@ def optimize_stage(feed,membrane,cut_spec=CutSpec(),domain=(.1,.9),strategy='enr
     if not candidates and not sampled:
         raise ValueError('No hay intervalo factible bajo las restricciones seleccionadas.')
     best=max(candidates+sampled,key=score)
+    if strategy=='enrichment' and membrane.alpha_star>1:
+        # Objective roundoff can make a bounded minimizer appear marginally better
+        # than an independently bracketed stationary point. Prefer stationarity
+        # only among numerically indistinguishable scores.
+        tied=[p for p in candidates if score(p)>=score(best)-1e-12*max(1,abs(score(best)))]
+        if tied:
+            best=min(tied,key=lambda p:abs(derivatives(feed,membrane,p)[0]))
     stage=replace(solve_at_phi(feed,membrane,best),theta=theta(best))
     first,second=derivatives(feed,membrane,best)
-    status='sin óptimo único' if membrane.alpha_star==1 else ('máximo en frontera' if any(abs(best-b)<1e-7 for b in bounds) else 'máximo interior')
+    status='sin óptimo único' if membrane.alpha_star==1 and strategy!='flow' else ('máximo en frontera' if any(abs(best-b)<1e-7 for b in bounds) else 'máximo interior')
     if not standard:
         status+='; dominio explorado por muestreo, sin garantía exhaustiva'
     return OptimizationResult(stage,status,first,second,tuple((float(p),float(score(p))) for p in sorted(set(candidates))),max((score(p) for p in sampled),default=score(best)))

@@ -44,7 +44,7 @@ def simulate_cascade(initial_feed,membrane,config=CascadeConfig(),stage_configs=
     feed=initial_feed
     status='número de etapas completado'
     count=config.stages if config.mode=='fixed' else config.max_stages
-    if config.mode=='target' and feed.z>=config.target-1e-8:
+    if config.mode=='target' and config.target<1 and feed.z>=config.target-1e-8:
         status='alimentación cumple objetivo'
         count=0
     for i in range(count):
@@ -69,7 +69,7 @@ def simulate_cascade(initial_feed,membrane,config=CascadeConfig(),stage_configs=
             break
         stages.append(stage)
         feeds.append(feed)
-        if config.mode=='target' and stage.y_pa>=config.target-1e-8:
+        if config.mode=='target' and config.target<1 and stage.y_pa>=config.target-1e-8:
             status='objetivo alcanzado'
             break
         if stage.y_pa-feed.z<=1e-9:

@@ -13,7 +13,7 @@ def test_benchmark():
     assert o.stage.objective == pytest.approx(128.22991, abs=.001)
     assert o.stage.y_pa == pytest.approx(.29914434, abs=1e-7)
     assert o.stage.area == pytest.approx(1036308.37, rel=1e-6)
-    assert abs(o.derivative) < 1e-5
+    assert abs(o.derivative) < 1e-8
     assert o.second_derivative < 0
 
 
@@ -31,3 +31,7 @@ def test_custom_domain():
     f, m = preset()
     o = optimize_stage(f,m,CutSpec("4*(n_p/n_f)*(1-n_p/n_f)"),domain=(.1,.3))
     assert .1-1e-8 <= o.stage.theta <= .3+1e-8
+
+def test_degenerate_cut_rejected_in_optimization():
+    with pytest.raises(ValueError,match='degenerado'):
+        optimize_stage(*preset(),CutSpec('(n_p+n_r)/n_f'),domain=(.9,1.1))

@@ -13,3 +13,7 @@ def test_safe_expression_and_preview():
     assert c.variables == ("n_f", "n_p")
     assert "frac" in c.latex
     assert c.evaluate({"n_p": 2, "n_f": 4}) == .5
+
+def test_nested_power_cannot_bypass_exponent_limit():
+    with pytest.raises(ValueError):
+        CutSpec('((n_p**8)**8)**8')
