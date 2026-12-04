@@ -1,5 +1,7 @@
 # Contexto persistente
 
+- Informe didáctico 4×4 en `ui/procedure.py`; ecuaciones físicas y comprobaciones en `core/procedure.py`, nomenclatura central en `core/notation.py`. Inspecciona punto activo, filas (incluidas ramas/no factibles) y óptimo vigente. Usa θ solo para el corte convencional y φ para otros cortes; conserva el motor científico. Diagnóstico residual secundario con comprobación de denominadores originales.
+
 - Formulario de operación ordenado en Alimentación, Presiones y Membrana. Cada magnitud y su unidad comparten fila; PF/PR/PP comparten un selector previo. Se conservan las claves de estado al reorganizar controles.
 
 - Se retiró la pestaña Validación y su hoja del informe Excel por petición del usuario. Se mantienen las comprobaciones físicas internas y las pruebas científicas automatizadas.

@@ -10,7 +10,7 @@ from ui.exports import export_csv
 
 def render(feed,membrane):
     st.subheader('Permeado de una etapa, alimentación de la siguiente')
-    st.write('Cada etapa usa su propia composición zi y caudal NFi. Los retentados salen del sistema. La maximización local de Ji no garantiza un óptimo global ni el menor número de etapas.')
+    st.write('Cada etapa usa su propia composición x_FA,i y caudal N_F,i. Los retentados salen del sistema. La maximización local de Ji no garantiza un óptimo global ni el menor número de etapas.')
     with st.form('cascade_form'):
         a,b=st.columns(2)
         mode=a.selectbox('Modo de cascada',['Número fijo','Pureza objetivo'])
@@ -28,7 +28,8 @@ def render(feed,membrane):
         hi=b.number_input('φ máximo por etapa',min_value=.0002,max_value=.9999,value=.9)
         per_stage=st.checkbox('Editar condiciones por etapa')
         st.caption('La tabla aplica a las primeras etapas; las restantes reutilizan las condiciones activas. Presiones en psia, PM en unidad inglesa y espesor en ft.')
-        configs=st.data_editor(pd.DataFrame([dict(p_f=feed.p_f,p_r=feed.p_r,p_p=feed.p_p,pm_a=membrane.pm_a,pm_b=membrane.pm_b,thickness=membrane.thickness) for _ in range(3)]),num_rows='dynamic',key='stage_conditions',hide_index=True)
+        configs=st.data_editor(pd.DataFrame([dict(p_f=feed.p_f,p_r=feed.p_r,p_p=feed.p_p,pm_a=membrane.pm_a,pm_b=membrane.pm_b,thickness=membrane.thickness) for _ in range(3)]),num_rows='dynamic',key='stage_conditions',hide_index=True,
+                               column_config={k:label for k,label in [('p_f','P_F [psia]'),('p_r','P_R [psia]'),('p_p','P_P [psia]'),('pm_a','PM_A [English]'),('pm_b','PM_B [English]'),('thickness','l_M [ft]')]})
         submitted=st.form_submit_button('Simular cascada',key='simulate',type='primary')
     if target==100:st.warning('100% exacto no es alcanzable en un número finito de etapas interiores con selectividad finita.')
     if submitted:
@@ -53,7 +54,7 @@ def render(feed,membrane):
     if st.session_state.get('cascade_stale',False):st.warning('Cascada histórica: la última solicitud fue inválida. Los resultados corresponden a la configuración anterior.')
     st.write(f'**Estado: {result.status}.** Etapas calculadas: {len(result.stages)}. Pureza final: {result.product_purity:.4%}. Flujo final: {result.product_flow:,.6f} lbmol/h.')
     st.write(f'Recuperación global A: {result.recovery:.4%} · Área total: {result.total_area:,.3f} ft² · J global: {result.global_objective:.6f} lbmol/h')
-    st.caption(f'Residuos globales relativos: total {result.mass_residual:.3e}; A {result.component_residual:.3e}. J global = NP,final(yfinal−z0); no es la suma de Ji.')
+    st.caption(f'Residuos globales relativos: total {result.mass_residual:.3e}; A {result.component_residual:.3e}. J global = N_P,final(y_PA,final−x_FA,0); no es la suma de Ji.')
     st.info('Recompresión y acondicionamiento sin pérdida de moles ni cambio de composición. Trabajo y costo no calculados.' if config.recompress else 'Sin recompresión: se verifica que cada presión de entrada sea compatible con el permeado previo.')
     if not result.stages:return
     rows=[]

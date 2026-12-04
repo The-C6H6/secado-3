@@ -3,6 +3,24 @@ from pathlib import Path
 
 APP=Path(__file__).resolve().parents[1]/'app.py'
 
+def test_procedure_rows_custom_cut_and_optimum():
+    at=AppTest.from_file(APP,default_timeout=45).run()
+    selector=at.selectbox(key='procedure_point')
+    at.selectbox(key='procedure_point').set_value(selector.options[-1]).run()
+    assert not at.exception
+    assert any('Diagnóstico del solucionador numérico'==e.label for e in at.expander)
+    assert any('y_{PA}' in e.value and 'x_{RA}' in e.value for e in at.latex)
+    at.text_input(key='cut_text').set_value('n_a/(z*n_f)').run()
+    at.button(key='solve').click().run()
+    assert not at.exception
+    assert any('no son intercambiables' in e.value for e in at.markdown)
+    at.radio(key='module').set_value('Optimización').run()
+    at.button(key='optimize').click().run()
+    at.radio(key='module').set_value('Resolución 14.6').run()
+    at.selectbox(key='procedure_point').set_value('Punto óptimo').run()
+    assert not at.exception
+    assert any('Balances, ecuaciones originales' in e.value for e in at.success)
+
 def test_summary_operating_point_selection():
     from core.solver import solve_at_theta
     at=AppTest.from_file(APP,default_timeout=30).run()
@@ -36,7 +54,7 @@ def test_app_initial_and_changed_inputs():
     hidden={'z alimentación','NF [lbmol/h]','Estado','Rama','J [lbmol/h]',
             'ΔpA [psia]','ΔpB [psia]','Residuo máximo','Evaluaciones','Método'}
     assert hidden.isdisjoint(at.dataframe[0].value.columns)
-    assert 'yPA [fracción]' in at.dataframe[0].value.columns
+    assert 'y_PA [fracción]' in at.dataframe[0].value.columns
     at.text_input(key='input_z').set_value('0.30').run()
     at.button(key='solve').click().run()
     assert not at.exception

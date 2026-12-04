@@ -1,14 +1,14 @@
-from dataclasses import asdict
 from uuid import uuid4
-import sympy as sp
 import streamlit as st
 from core.models import Feed,Membrane,SolverConfig
 from core.units import convert_flow,convert_length,convert_pressure,convert_permeability,PERMEABILITY_UNITS,FLOW_UNITS,LENGTH_UNITS,PRESSURE_UNITS
 from core.cut_expression import CutSpec,CUT_PRESETS,NAMES
-from core.solver import make_grid,sweep,solve_at_theta,solve_4x4,residuals
+from core.solver import make_grid,sweep,solve_at_theta,solve_4x4
 from core.presets import preset
 from ui.components import dirty,table,metrics,clear_results
 from ui.plots import curves,sankey
+from ui.procedure import render as equation_report
+from core.notation import latex,TEXT
 
 def number(label,key):
     return st.text_input(label,key='input_'+key,on_change=dirty)
@@ -66,7 +66,7 @@ def input_panel():
         st.text_input('Componente A',key='component_a',on_change=dirty)
     with b:
         st.text_input('Componente B',key='component_b',on_change=dirty)
-    quantity_input('Composición de A en la alimentación z','z','Base de composición',['Fracción','Porcentaje'],'composition_unit')
+    quantity_input('Composición de A en la alimentación x_FA','z','Base de composición',['Fracción','Porcentaje'],'composition_unit')
     quantity_input('Caudal de alimentación','flow','Unidad de caudal',list(FLOW_UNITS),'flow_unit')
     number('Temperatura [°F] · informativa','temperature')
 
@@ -100,12 +100,12 @@ def input_panel():
     st.selectbox('Ecuación predefinida',list(CUT_PRESETS),key='cut_preset',on_change=set_cut)
     st.text_input('θ = expresión',key='cut_text',on_change=dirty)
     a,b=st.columns([3,1])
-    a.selectbox('Variable para insertar',list(NAMES),key='variable',format_func=lambda n:f'{n} · '+{'n_p':'flujo permeado','n_f':'alimentación fija','n_r':'retentado','n_a':'A permeado','n_b':'B permeado','x_ra':'fracción A retentado','y_pa':'pureza A permeado','z':'fracción A alimentación','alpha_ab':'separación efectiva'}[n])
+    a.selectbox('Variable para insertar',list(NAMES),key='variable',format_func=lambda n:f'{n} · '+{'n_p':'flujo permeado','n_f':'alimentación fija','n_r':'retentado','n_a':'A permeado','n_b':'B permeado','x_ra':'fracción A retentado','y_pa':'pureza A permeado','z':'fracción A alimentación x_FA','alpha_ab':'separación efectiva'}[n])
     b.button('Insertar variable',on_click=insert_variable)
     try:
         cut=CutSpec(st.session_state.cut_text)
-        st.latex(r'\theta='+cut.latex)
-        st.caption('Variables: '+', '.join(cut.variables)+'. Incógnita física de flujo: NP; NF permanece fijo. Dominio: 0 < φ < 1, sin denominadores nulos.')
+        st.latex(r'\theta='+latex(cut.symbolic))
+        st.caption('Variables: '+', '.join(TEXT[k] for k in cut.variables)+'. Incógnita física de flujo: N_P; N_F permanece fijo. Dominio: 0 < φ < 1, sin denominadores nulos.')
         st.caption('Cortes personalizados: búsqueda finita por cambios de signo y tangencias; no garantiza encontrar todas las raíces de una expresión arbitraria. Las ramas se muestran por separado.')
     except ValueError as exc:
         st.error(str(exc))
@@ -125,24 +125,6 @@ def input_panel():
     if b.button('Rango Seader',key='seader_grid'):
         apply_inputs(True)
 
-def equation_report(f,m,v,cut):
-    st.write('Incógnitas: xRA, yPA, α efectivo y φ. El balance total elimina NR; NF es una entrada fija.')
-    formulas=[r'\theta-g(N_P,N_F,N_R,N_A,N_B,x,y,z,\alpha)=0',r'\alpha x(1-y)-y(1-x)=0',r'\alpha[x(\alpha-1)+1-r]-s[x(\alpha-1)+1-r\alpha]=0',r'z-x(1-\phi)-y\phi=0']
-    vals=residuals([v.x_ra,v.y_pa,v.alpha_ab,v.phi],f,m,cut,v.theta)
-    for i,(formula,res) in enumerate(zip(formulas,vals),1):
-        st.latex(formula)
-        st.caption(f'Ecuación {i}: residuo adimensional escalado = {res:.3e}')
-    substitutions={NAMES[k]:val for k,val in asdict(v).items() if k in NAMES}
-    st.latex(fr'f_1={v.theta:.8g}-'+sp.latex(sp.Subs(cut.symbolic,tuple(substitutions),tuple(substitutions.values()))))
-    x,y,a,p,r,ideal=v.x_ra,v.y_pa,v.alpha_ab,v.phi,f.r,m.alpha_star
-    st.latex(fr'f_2=({a:.8g})({x:.8g})(1-{y:.8g})-({y:.8g})(1-{x:.8g})')
-    st.latex(fr'f_3=({a:.8g})[({x:.8g})({a:.8g}-1)+1-{r:.8g}]-({ideal:.8g})[({x:.8g})({a:.8g}-1)+1-({r:.8g})({a:.8g})]')
-    st.latex(fr'f_4={f.z:.8g}-({x:.8g})(1-{p:.8g})-({y:.8g})({p:.8g})')
-    st.latex(fr'N_P={f.n_f:.8g}({v.phi:.8g})={v.n_p:.8g}\;\mathrm{{lbmol/h}}')
-    st.latex(fr'{f.z:.8g}({f.n_f:.8g})={v.x_ra:.8g}({v.n_r:.8g})+{v.y_pa:.8g}({v.n_p:.8g})')
-    st.latex(fr'A_M=\frac{{{v.n_a:.8g}}}{{({m.perm_a:.8g})({v.dp_a:.8g})}}={v.area:.8g}\;\mathrm{{ft^2}}')
-    st.write(f'Área por B: {v.area_b:,.6f} ft². Diferencia relativa: {abs(v.area-v.area_b)/v.area:.3e}. Método: {v.method}; evaluaciones: {v.evaluations}.')
-
 def render():
     s=st.session_state
     tabs=st.tabs(['Resumen','Datos y ecuaciones','Tabla y gráficas'])
@@ -159,6 +141,7 @@ def render():
         if f.r>.99:st.warning('Presiones próximas: fuerzas impulsoras pequeñas; revisa acondicionamiento y residuos.')
         if f.p_f!=f.p_r:st.warning('PF ≠ PR: se usa mezcla completa a PR, no un perfil de caída de presión.')
         if min(f.z,1-f.z)<1e-5:st.warning('Composición cercana a un extremo puro; revisa la sensibilidad numérica.')
+        v=None
         try:
             point_solver=solve_4x4 if s.active_method=='4x4' else solve_at_theta
             solutions=point_solver(f,m,cut,s.active_theta,config=s.solver_config)
@@ -170,9 +153,8 @@ def render():
                 v=solutions[branch]
                 metrics(v)
                 st.plotly_chart(sankey([v],recompress=False),width='stretch',key='single_flow')
-                with st.expander('Inspeccionar cuatro ecuaciones y sustituciones'):
-                    equation_report(f,m,v,cut)
         except ValueError as exc:st.error(str(exc))
+        equation_report(f,m,v,cut)
         st.caption('Modelo binario con permeabilidades constantes. Sin resistencias externas ni ley térmica. Requiere validación adicional para diseño industrial.')
     with tabs[2]:
         if s.dirty:st.warning('Tabla histórica: corresponde a la última corrida válida.')
