@@ -7,6 +7,8 @@ from core.solver import cut_value, find_roots, PHI_EPS, ensure_determining
 from core.membrane import solve_at_phi
 from core.equations import symbolic_model
 
+OPTIMIZATION_X_TOL=1e-13
+
 @dataclass(frozen=True)
 class OptimizationResult:
     stage: StageResult
@@ -54,7 +56,7 @@ def optimize_stage(feed,membrane,cut_spec=CutSpec(),domain=(.1,.9),strategy='enr
         if not feasible((a+b)/2):
             continue
         sampled.extend(p for p in np.linspace(a,b,101) if feasible(p))
-        opt=minimize_scalar(lambda p:-score(p),bounds=(a,b),method='bounded',options={'xatol':1e-13})
+        opt=minimize_scalar(lambda p:-score(p),bounds=(a,b),method='bounded',options={'xatol':OPTIMIZATION_X_TOL})
         if opt.success and feasible(opt.x):
             candidates.append(float(opt.x))
         if strategy=='enrichment' and membrane.alpha_star>1:

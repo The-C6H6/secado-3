@@ -3,6 +3,26 @@ from pathlib import Path
 
 APP=Path(__file__).resolve().parents[1]/'app.py'
 
+def test_optimization_narrative_and_dynamic_derivatives():
+    at=AppTest.from_file(APP,default_timeout=60).run()
+    at.radio(key='module').set_value('Optimización').run()
+    assert not at.exception
+    assert any('Paso 7' in e.value for e in at.markdown)
+    assert any(r'\Delta=b^2-4ac' in e.value for e in at.latex)
+    assert not any(r'\phi' in e.value for e in at.latex)
+    at.button(key='optimize').click().run()
+    assert not at.exception
+    assert any(e.label=='Diagnóstico numérico avanzado' for e in at.expander)
+    assert len(at.get('plotly_chart'))>=14
+    at.radio(key='module').set_value('Resolución 14.6').run()
+    at.text_input(key='cut_text').set_value('n_p/n_r').run()
+    at.button(key='solve').click().run()
+    at.radio(key='module').set_value('Optimización').run()
+    at.button(key='optimize').click().run()
+    assert not at.exception
+    assert any(r'\frac{dJ}{d\theta}' in e.value for e in at.latex)
+    assert any('no se garantiza exhaustividad' in e.value for e in at.warning)
+
 def test_procedure_latex_separates_cut_from_feed_symbol():
     import re
     at=AppTest.from_file(APP,default_timeout=30).run()

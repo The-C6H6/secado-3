@@ -5,6 +5,8 @@ COLORS=['#126B73','#B45309','#475569','#9F1239']
 LABELS={'theta':'θ definido [adimensional]','phi':'φ = NP/NF [adimensional]','y_pa':'Pureza yPA [fracción molar]','x_ra':'Retentado xRA [fracción molar]','n_p':'NP [lbmol/h]','n_a':'NA [lbmol/h]','n_r':'NR [lbmol/h]','alpha_ab':'α efectivo [adimensional]','area':'Área [ft²]','recovery':'Recuperación de A [fracción]','objective':'J [lbmol/h]','derivative':'dJ/dφ [lbmol/h]','stage':'Etapa','enrichment':'yPA − z [fracción molar]'}
 LABELS.update({k:TABLE_LABELS[k] for k in LABELS if k in TABLE_LABELS})
 LABELS['enrichment']='y_PA − x_FA [fracción molar]'
+LABELS.update(reference='N_P·x_FA [lbmol/h]',second='d²J/dφ² [lbmol/h]',
+              gain='y_PA − x_FA [adimensional]',loss='Pérdida marginal de pureza [adimensional]')
 
 def curves(rows,x,ys,title,ylabel=None,reference=None,selected=None):
     fig=go.Figure()
