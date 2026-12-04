@@ -22,7 +22,7 @@ No requiere `.env`, credenciales, base de datos ni servicios externos. La primer
 
 ## Uso
 
-1. Selecciona **Seader**, **Aula** o **Personalizado** en la barra lateral y pulsa **Aplicar preset**. **Benchmark redondeado** es un diagnóstico independiente.
+1. La aplicación inicia exclusivamente con los valores de **Aula**. El botón **Restaurar valores de Aula** recupera esos datos; no hay selector de presets. Los campos siguen siendo editables y los cambios aplicados se identifican como **Aula · valores modificados**.
 2. En **Datos y ecuaciones**, introduce composición, caudal, presiones absolutas, espesor y permeabilidades. A y B admiten unidades independientes. Expande la conversión para ver los pasos y copiar notación científica.
 3. Define el corte, rango e incremento; pulsa **Resolver problema**. **Rango Seader** calcula los seis puntos publicados. Los extremos 0.01/0.99 son opcionales en la malla normal.
 4. Consulta el punto operativo en **Resumen**, las cuatro ecuaciones y sus residuos, las ramas, las tablas y las diferencias respecto al libro/aula. Cambiar de módulo conserva las entradas. Una entrada inválida conserva el último resultado, marcado histórico.
@@ -57,7 +57,7 @@ PP=0 es un límite idealizado. φ=0/1 son límites didácticos, no dos corriente
 
 ## Referencias y validación
 
-El preset Seader deriva α* y permeancias de PM_A=16.2e-12, PM_B=5.43e-12 y espesor exacto. No impone además α*=2.98 ni permeancias redondeadas incompatibles. Por eso su óptimo difiere ligeramente del benchmark.
+La interfaz utiliza Aula como única base. Seader y el benchmark se conservan internamente para las pruebas científicas y la comparación bibliográfica, sin ofrecerlos como configuraciones seleccionables. La referencia Seader deriva α* y permeancias de PM_A=16.2e-12, PM_B=5.43e-12 y espesor exacto. No impone además α*=2.98 ni permeancias redondeadas incompatibles. Por eso su óptimo difiere ligeramente del benchmark.
 
 Benchmark separado: s=2.98, NF=3343, r=0.1, z=0.21 y permeancia A=24.55e-6; B se deriva de s para conservar transporte consistente. Las pruebas comprueban θ≈0.43028795, y≈0.29914434, J≈128.22991 lbmol/h y área≈1036308.37 ft². La cascada alcanza 80% en seis etapas, aproximadamente 83.359% y 46.215 lbmol/h.
 

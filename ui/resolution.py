@@ -9,7 +9,7 @@ from core.cut_expression import CutSpec,CUT_PRESETS,NAMES
 from core.solver import make_grid,sweep,solve_at_theta,solve_4x4,residuals
 from core.membrane import solve_at_phi
 from core.presets import PROVENANCE,preset
-from ui.components import dirty,table,metrics
+from ui.components import dirty,table,metrics,clear_results
 from ui.plots import curves,sankey
 
 def number(label,key):
@@ -40,11 +40,9 @@ def apply_inputs(use_seader=False):
         s.update(feed=f,membrane=m,cut=cut,results=results,active_theta=theta,run_id=uuid4().hex[:12],dirty=False)
         s.active_method='4x4' if s.method=='Sistema 4×4' else 'explicit'
         s.solver_config=config
-        reference_f,reference_m=preset(s.preset_name)
-        if f!=reference_f or m!=reference_m:
-            s.preset_name='Personalizado'
-        for key in ('optimum','cascade_result','sensitivity','validation'):
-            s.pop(key,None)
+        reference_f,reference_m=preset('Aula')
+        s.inputs_modified=f!=reference_f or m!=reference_m
+        clear_results()
     except (ValueError,OverflowError) as exc:
         dirty()
         st.error(f'No se aplicaron los cambios: {exc}. Corrige las entradas; se conserva el último cálculo válido.')
@@ -135,7 +133,7 @@ def equation_report(f,m,v,cut):
 
 def validation(f,m):
     st.subheader('Datos publicados frente al modelo activo')
-    name=st.selectbox('Referencia independiente',['Seader','Aula'])
+    name=st.selectbox('Referencia independiente',['Aula','Seader'])
     frame=pd.read_csv('data/seader_reference.csv' if name=='Seader' else 'data/classroom_reference.csv')
     rows=[]
     for ref in frame.to_dict('records'):
@@ -145,7 +143,7 @@ def validation(f,m):
             rows.append(dict(theta=ref['theta'],variable=field,publicado=ref[field],calculado=calculated,diferencia=calculated-ref[field],diferencia_relativa=(calculated-ref[field])/ref[field]))
     st.session_state.validation=rows
     st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
-    st.caption('Las referencias siempre usan θ=φ. Tolerancias Seader: composición 0.002, α 0.03, área 2%. Solo se espera concordancia al usar el preset Seader. Aula conserva discrepancias; no representa incertidumbre experimental medida.')
+    st.caption('Las referencias siempre usan θ=φ. Seader se conserva únicamente como comparación bibliográfica; sus constantes difieren de Aula. Aula conserva discrepancias; no representa incertidumbre experimental medida.')
     st.write('Aula, θ=0.9: la transcripción xRA=0.0997 difiere del balance con yPA=0.2223, que da xRA=0.0993. El fixture se conserva.')
 
 def render():
@@ -157,7 +155,7 @@ def render():
     with tabs[0]:
         st.subheader('Separar aire: más producto o mayor pureza')
         st.write('Una membrana más permeable al componente A enriquece el permeado. Aumentar el corte recupera más caudal, pero reduce su pureza. Ambas cámaras se modelan perfectamente mezcladas.')
-        st.info(PROVENANCE.get(s.preset_name,'Parámetros personalizados.'))
+        st.info('Base: '+PROVENANCE['Aula']+(' Los parámetros activos fueron modificados por el usuario.' if s.inputs_modified else ''))
         st.write(f'NF = {f.n_f:,.6f} lbmol/h · r = {f.r:.6g} · α* = {m.alpha_star:.6g} · espesor = {m.thickness:.8g} ft')
         if s.dirty:st.warning('Resultados históricos desactualizados: hay entradas sin aplicar o inválidas.')
         if f.p_p==0:st.warning('PP = 0 es un límite matemático idealizado de vacío.')

@@ -1,5 +1,7 @@
 # Contexto persistente
 
+- Cambio solicitado: la interfaz solo carga/restaura Aula; se eliminó el selector Seader/Aula/Personalizado/Benchmark. Los campos siguen editables y se etiqueta «Aula · valores modificados». Seader y benchmark permanecen internos para pruebas/referencias científicas, no como opciones de configuración.
+
 - Documento principal: `CALCULOS/ESPECIFICACION_CODEX_MEMBRANAS.md`, leído íntegramente. Stack autorizado por el usuario; no añadir dependencias nuevas sin consultar.
 - Aplicación Streamlit `app.py`; núcleo puro en `core/`, UI en `ui/`. Ejecutar `uv sync --locked`, `uv run pytest`, `uv run streamlit run app.py`. Alternativa de puerto local: 8527.
 - Rama creada: `feat/membrane-lab`. El proyecto inicialmente no tenía Git ni código. El entorno puede dar diferencia de propietario; usar excepción de confianza limitada al comando, `git -c safe.directory='C:/dev/SECADO 3' ...`, sin cambiar configuración global.

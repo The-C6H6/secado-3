@@ -11,7 +11,8 @@ def test_app_initial_and_changed_inputs():
     at.button(key='solve').click().run()
     assert not at.exception
     assert at.session_state['feed'].z == .30
-    assert at.session_state['preset_name']=='Personalizado'
+    assert at.session_state['preset_name']=='Aula'
+    assert at.session_state['inputs_modified']
     assert at.session_state['results'][0]['y_pa'] > .30
     at.text_input(key='input_z').set_value('abc').run()
     at.button(key='solve').click().run()
@@ -27,6 +28,8 @@ def test_optimization_and_cascade_ui():
     at.button(key='simulate').click().run()
     assert not at.exception
     assert len(at.session_state['cascade_result'].stages)==3
+    at.button(key='restore_aula').click().run()
+    assert not at.exception
 
 def test_navigation_preserves_pending_inputs():
     at=AppTest.from_file(APP,default_timeout=30).run()
@@ -45,8 +48,31 @@ def test_mixed_units_and_restore_preset():
     at.button(key='solve').click().run()
     assert not at.exception
     assert abs(at.session_state['membrane'].pm_a/a-1)<1e-12
-    at.selectbox(key='chosen_preset').select('Aula').run()
-    next(b for b in at.button if b.label=='Aplicar preset').click().run()
+    at.button(key='restore_aula').click().run()
+    assert at.session_state['preset_name']=='Aula'
+    assert not at.session_state['inputs_modified']
+
+def test_only_classroom_defaults_are_exposed():
+    from core.presets import preset
+    at=AppTest.from_file(APP,default_timeout=30).run()
+    f,m=preset('Aula')
+    assert at.session_state['feed']==f
+    assert at.session_state['membrane']==m
+    assert not any(s.label=='Preset' for s in at.selectbox)
+    assert not any(b.label=='Aplicar preset' for b in at.button)
+    at.text_input(key='input_pm_a').set_value(str(m.pm_a*2)).run()
+    at.button(key='solve').click().run()
+    at.button(key='restore_aula').click().run()
+    assert at.session_state['membrane']==m
+
+def test_old_session_is_migrated_to_classroom():
+    from core.presets import preset
+    at=AppTest.from_file(APP,default_timeout=30).run()
+    at.session_state['classroom_only']=False
+    at.session_state['feed'],at.session_state['membrane']=preset('Seader')
+    at.session_state['preset_name']='Seader'
+    at.run()
+    assert at.session_state['membrane']==preset('Aula')[1]
     assert at.session_state['preset_name']=='Aula'
 
 def test_failed_optimization_marks_history():

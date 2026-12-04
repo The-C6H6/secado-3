@@ -11,16 +11,19 @@ from ui.exports import export_csv,export_excel
 
 TABLE_LABELS={'theta':'θ definido','phi':'φ = NP/NF','y_pa':'yPA [fracción]','x_ra':'xRA [fracción]','alpha_ab':'α efectivo','n_p':'NP [lbmol/h]','n_a':'NA [lbmol/h]','area':'Área [ft²]','n_r':'NR [lbmol/h]','n_b':'NB [lbmol/h]','recovery':'Recuperación A','objective':'J [lbmol/h]','dp_a':'ΔpA [psia]','dp_b':'ΔpB [psia]','residual':'Residuo máximo','status':'Estado','branch':'Rama','evaluations':'Evaluaciones','method':'Método','n_f':'NF [lbmol/h]','z':'z alimentación','area_b':'Área por B [ft²]'}
 
-def initialize(name='Seader'):
-    f,m=preset(name)
-    st.session_state.update(feed=f,membrane=m,cut=CutSpec(),preset_name=name,results=sweep(f,m,CutSpec(),[i/10 for i in range(1,10)]),run_id=__import__('uuid').uuid4().hex[:12],dirty=False,active_theta=.4)
+def initialize():
+    f,m=preset('Aula')
+    st.session_state.update(feed=f,membrane=m,cut=CutSpec(),preset_name='Aula',classroom_only=True,inputs_modified=False,results=sweep(f,m,CutSpec(),[i/10 for i in range(1,10)]),run_id=__import__('uuid').uuid4().hex[:12],dirty=False,active_theta=.4)
     st.session_state.update(active_method='explicit',solver_config=SolverConfig())
     values={'z':f.z,'flow':f.n_f,'p_f':f.p_f,'p_r':f.p_r,'p_p':f.p_p,'temperature':f.temperature,'thickness':.2,'pm_a':m.pm_a,'pm_b':m.pm_b,'theta':.4,'lo':.1,'hi':.9,'step':.1,'tolerance':1e-8}
     for k,v in values.items():
         st.session_state['input_'+k]=str(v)
     for k,v in dict(flow_unit='lbmol/h',pressure_unit='psia',length_unit='µm',pm_a_unit='English',pm_b_unit='English',cut_text='n_p/n_f',component_a='O₂',component_b='N₂',composition_unit='Fracción').items():
         st.session_state[k]=v
-    for key in ('optimum','cascade_result','sensitivity','validation'):
+    clear_results()
+
+def clear_results():
+    for key in ('optimum','optimum_context','optimum_stale','cascade_result','cascade_config','cascade_conditions','cascade_stale','sensitivity','validation'):
         st.session_state.pop(key,None)
 
 def dirty():
@@ -61,6 +64,7 @@ def exports():
     if 'validation' in s:
         tables['validación']=s.validation
     metadata=dict(run_id=s.run_id,model_version='0.1.0',preset=s.preset_name,**asdict(s.feed),**asdict(s.membrane),cut=s.cut.expression,units='lbmol/h; ft; ft²; psia',criterion='J=NP(y-z)',status='histórico desactualizado' if s.dirty else 'vigente')
+    metadata['inputs_modified']=s.inputs_modified
     metadata['optimization']=json.dumps(s.get('optimum_context',{}),ensure_ascii=False)
     if 'optimum_context' in s:
         metadata['criterion']=s.optimum_context['strategy']
