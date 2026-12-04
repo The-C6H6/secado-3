@@ -4,6 +4,7 @@ import sympy as sp
 from core.models import StageResult
 from core.cut_expression import NAMES
 from core.notation import latex
+from ui.math_steps import render_stage,render_composition
 from core.procedure import physical_equations,substitutions,substituted_latex,diagnostics
 
 def grouped(equations):
@@ -56,71 +57,34 @@ def render(feed,membrane,active,cut):
             st.latex(r'\phi=\frac{N_P}{N_F},\qquad N_P=\phi N_F')
         st.caption('Método del resultado: '+v.method+'. El motor usa internamente φ en lugar de N_P, mediante N_P = φ N_F.')
 
-    st.markdown('#### Parámetros derivados')
-    st.latex(r'\alpha^{*}_{A,B}=\frac{PM_A}{PM_B}')
-    st.latex(fr'\alpha^{{*}}_{{A,B}}=\frac{{{n(m.pm_a)}}}{{{n(m.pm_b)}}}={n(m.alpha_star)}')
-    st.latex(r'r=\frac{P_P}{P_R}')
-    st.latex(fr'r=\frac{{{n(f.p_p)}\;\mathrm{{psia}}}}{{{n(f.p_r)}\;\mathrm{{psia}}}}={n(f.r)}')
-    titles=['1. Definición del corte','2. Factor de separación real','3. Influencia del material y las presiones','4. Balance de materia del componente A']
-    explanations=[
-        'La ecuación seleccionada fija la relación entre las corrientes. Se sustituyen N_A = N_P y_PA, N_B = N_P(1 − y_PA) y N_R = N_F − N_P cuando aparecen en el corte.',
-        'El factor real mide la separación efectiva entre las composiciones del permeado y el retenido bajo las condiciones de operación.',
-        'La selectividad ideal depende de las permeabilidades del material. La relación de presiones y la composición del retenido determinan cuánto de esa selectividad se alcanza.',
-        'El componente A que entra se distribuye entre el retenido y el permeado; no se crea ni se consume materia.',
-    ]
-    for i,(title,description,eq) in enumerate(zip(titles,explanations,equations)):
-        st.divider()
-        st.markdown('#### '+title)
-        st.write(description)
-        if i==0:st.latex(r'\theta='+latex(cut.symbolic))
-        if i==3:
-            for tex in [r'x_{FA}N_F=x_{RA}N_R+y_{PA}N_P',r'N_F=N_R+N_P',r'N_R=N_F-N_P']:
-                st.latex(tex)
-        st.latex(latex(eq))
-        st.caption('Sustitución de los parámetros conocidos')
-        st.latex(substituted_latex(eq,known))
-        if i==3:
-            t=r'\theta' if conventional else r'\phi'
-            for tex in [fr'N_P={t}\,N_F,\quad N_R=(1-{t})N_F',fr'x_{{FA}}=x_{{RA}}(1-{t})+y_{{PA}}{t}',r'\boxed{x_{RA}=\frac{x_{FA}-y_{PA}CUT}{1-CUT}}'.replace('CUT',t)]:
-                st.latex(tex)
-            st.latex(fr'{n(f.z)}=x_{{RA}}(1-{n(v.phi)})+y_{{PA}}({n(v.phi)})')
-            st.latex(fr'{n(f.z)}=({n(1-v.phi)})x_{{RA}}+({n(v.phi)})y_{{PA}}')
-        st.caption('Sustitución de la solución calculada')
-        st.latex(substituted_latex(eq,complete))
-        if i==3:
-            st.latex(fr'x_{{RA}}=\frac{{{n(f.z)}-({n(v.y_pa)})({n(v.phi)})}}{{1-{n(v.phi)}}}={n(v.x_ra)}')
-        lhs=float(eq.lhs.subs(complete)); rhs=float(eq.rhs.subs(complete))
-        unit=r'\;\mathrm{lbmol/h}' if i==3 else ''
-        st.latex(fr'\mathrm{{Lado\ izquierdo}}={n(lhs)}{unit},\quad\mathrm{{Lado\ derecho}}={n(rhs)}{unit}')
-        st.caption(f'Diferencia sin redondear: {report["physical"][i]:.6e}'+(' lbmol/h' if i==3 else ' (adimensional)'))
-
-    st.divider()
-    st.markdown('#### Sistema completo de ecuaciones')
-    st.latex(grouped([latex(eq) for eq in equations]))
-    st.caption('Sistema con los parámetros conocidos sustituidos')
-    st.latex(grouped([substituted_latex(eq,known) for eq in equations]))
-    st.markdown('#### Solución')
-    st.latex(fr'y_{{PA}}={n(v.y_pa)},\quad x_{{RA}}={n(v.x_ra)},\quad\alpha_{{A,B}}={n(v.alpha_ab)}')
-    st.latex(fr'N_P={n(v.n_p)}\;\mathrm{{lbmol/h}},\quad A_M={n(v.area)}\;\mathrm{{ft^2}}')
-    st.markdown('#### Flujos, fuerzas impulsoras y superficie')
     t=r'\theta' if conventional else r'\phi'
-    calculations=[
-        (fr'N_P={t}\,N_F',fr'N_P=({n(v.phi)})({n(f.n_f)})={n(v.n_p)}\;\mathrm{{lbmol/h}}'),
-        (r'N_R=N_F-N_P',fr'N_R={n(f.n_f)}-{n(v.n_p)}={n(v.n_r)}\;\mathrm{{lbmol/h}}'),
-        (r'N_A=N_Py_{PA}',fr'N_A=({n(v.n_p)})({n(v.y_pa)})={n(v.n_a)}\;\mathrm{{lbmol/h}}'),
-        (r'N_B=N_P(1-y_{PA})',fr'N_B=({n(v.n_p)})(1-{n(v.y_pa)})={n(v.n_b)}\;\mathrm{{lbmol/h}}'),
-        (r'\Delta p_A=x_{RA}P_R-y_{PA}P_P',fr'\Delta p_A=({n(v.x_ra)})({n(f.p_r)})-({n(v.y_pa)})({n(f.p_p)})={n(v.dp_a)}\;\mathrm{{psia}}'),
-        (r'\Delta p_B=(1-x_{RA})P_R-(1-y_{PA})P_P',fr'\Delta p_B=(1-{n(v.x_ra)})({n(f.p_r)})-(1-{n(v.y_pa)})({n(f.p_p)})={n(v.dp_b)}\;\mathrm{{psia}}'),
-        (r'A_M=\frac{N_Py_{PA}l_M}{PM_A(x_{RA}P_R-y_{PA}P_P)}',fr'A_M=\frac{{({n(v.n_p)})({n(v.y_pa)})({n(m.thickness)})}}{{({n(m.pm_a)})({n(v.dp_a)})}}={n(v.area)}\;\mathrm{{ft^2}}'),
-        (r'A_{M,B}=\frac{N_P(1-y_{PA})l_M}{PM_B[(1-x_{RA})P_R-(1-y_{PA})P_P]}',fr'A_{{M,B}}=\frac{{({n(v.n_p)})(1-{n(v.y_pa)})({n(m.thickness)})}}{{({n(m.pm_b)})({n(v.dp_b)})}}={n(v.area_b)}\;\mathrm{{ft^2}}'),
-    ]
-    for original,numerical in calculations:
-        st.latex(original)
-        st.latex(numerical)
-    st.caption(f'Diferencia relativa de áreas: {report["area_error"]:.6e}. Unidades internas convertidas mediante Pint; resultados mostrados con 12 cifras significativas, verificaciones con precisión completa.')
-    if report['accepted']:st.success('Balances, ecuaciones originales y restricciones físicas verificados para este punto.')
-    else:st.error('El punto no satisface todas las comprobaciones. Revisa el diagnóstico numérico.')
+    st.markdown('#### Ecuaciones que se resuelven conjuntamente')
+    st.latex(grouped([latex(eq) for eq in equations]))
+    st.caption('Parámetros conocidos sustituidos; las incógnitas permanecen simbólicas.')
+    st.latex(grouped([substituted_latex(eq,known) for eq in equations]))
+    st.markdown('#### Procedimiento de resolución real')
+    if conventional:
+        st.write('El corte fija directamente N_P. El motor elimina la composición del retenido con el balance, obtiene la cuadrática de y_PA y evalúa su raíz física racionalizada. Después calcula los restantes flujos y el área.')
+    else:
+        st.write('El corte personalizado se evalúa sobre soluciones físicas parametrizadas por φ. El motor explora una malla, detecta cambios de signo y posibles tangencias y refina las raíces con brentq o minimización escalar. No presupone una inversa analítica entre θ y φ. El desarrollo siguiente usa la φ de la rama seleccionada, que es un resultado numérico previo.')
+        st.latex(r'\theta='+latex(cut.symbolic))
+        st.latex(fr'\boxed{{\phi={n(v.phi)}}}')
+    if 'least_squares' in v.method:
+        st.write('El método 4×4 utiliza las raíces físicas como semillas y ajusta simultáneamente las cuatro incógnitas con least_squares y cotas físicas. Los despejes siguientes explican los cálculos explícitos y la semilla; no representan las iteraciones de least_squares.')
+    st.write('La composición del permeado se obtiene de combinar el balance de A con el cociente de las leyes de transporte:')
+    st.latex(r'x_{RA}=\frac{x_{FA}-y_{PA}\phi}{1-\phi}'.replace(r'\phi',t))
+    st.latex(r'\frac{y_{PA}}{1-y_{PA}}=\alpha^{*}_{A,B}\frac{x_{RA}-ry_{PA}}{1-x_{RA}-r(1-y_{PA})}')
+    st.latex(r'q=r+(1-r)\phi'.replace(r'\phi',t))
+    st.latex(r'y_{PA}(1-q-x_{FA}+qy_{PA})=\alpha^{*}_{A,B}(1-y_{PA})(x_{FA}-qy_{PA})')
+    st.latex(r'(\alpha^{*}_{A,B}-1)qy_{PA}^2-[1+(\alpha^{*}_{A,B}-1)(x_{FA}+q)]y_{PA}+\alpha^{*}_{A,B}x_{FA}=0')
+    render_stage(f,m,v,t,keys=('alpha_star','r','n_p','n_r'))
+    render_composition(f,m,v,t)
+    render_stage(f,m,v,t,keys=('x_ra','alpha_ab','n_a','n_b','dp_a','dp_b','area','area_b','objective','recovery'))
+    if not report['accepted']:st.error('El punto no supera las comprobaciones físicas; consulta el diagnóstico.')
     with st.expander('Diagnóstico del solucionador numérico'):
+        if report['accepted']:st.success('Balances, ecuaciones originales y restricciones físicas verificados para este punto.')
+        for eq in equations:st.latex(substituted_latex(eq,complete))
+        st.caption(f'Diferencia relativa de áreas: {report["area_error"]:.8e}.')
         st.write('Los residuos del motor proceden de ecuaciones multiplicadas por sus denominadores y escaladas. Se comprueban además las ecuaciones físicas originales para descartar raíces espurias.')
         st.latex(r'c_\alpha=\max(1,\alpha^{*}_{A,B})')
         st.latex(grouped([

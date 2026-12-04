@@ -86,16 +86,9 @@ def input_panel():
     quantity_input('Permeabilidad PM_A','pm_a','Unidad PM_A',PERMEABILITY_UNITS,'pm_a_unit')
     quantity_input('Permeabilidad PM_B','pm_b','Unidad PM_B',PERMEABILITY_UNITS,'pm_b_unit')
     st.caption('English = lbmol·ft/(ft²·h·psi). Pa-base = cm³(STP)·cm/(cm²·s·Pa). STP: 0 °C y 1 atm; volumen molar convencional 359 ft³/lbmol. Temperatura informativa: no modifica PM.')
-    with st.expander('Conversión de permeabilidad paso a paso'):
-        st.latex(r'P[Barrer]=P[Pa\text{-base}]\frac{101325}{76}10^{10},\quad P[English]=P[Barrer]\,5.584\times10^{-12}')
-        for component in ('a','b'):
-            try:
-                raw=float(st.session_state['input_pm_'+component]); unit=st.session_state['pm_'+component+'_unit']
-                barrer=convert_permeability(raw,unit,'Barrer'); eng=convert_permeability(raw,unit)
-                st.write(f'{component.upper()}: {raw:.10g} {unit} → {barrer:.10g} Barrer → {eng:.10g} lbmol·ft/(ft²·h·psi)')
-                st.code(f'{eng:.12e}',language=None)
-            except ValueError as exc:
-                st.error(str(exc))
+    with st.expander('Conversiones de unidades paso a paso'):
+        from ui.conversions import render as conversion_report
+        conversion_report()
     st.subheader('Definición del corte')
     st.selectbox('Ecuación predefinida',list(CUT_PRESETS),key='cut_preset',on_change=set_cut)
     st.text_input('θ = expresión',key='cut_text',on_change=dirty)

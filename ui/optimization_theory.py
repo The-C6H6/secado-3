@@ -117,10 +117,13 @@ def render(feed,membrane,cut,rows):
     st.caption('La curva cubre el interior del dominio físico. El óptimo permitido se busca dentro de las restricciones seleccionadas, que pueden excluir su máximo interior.')
     example_cut=st.slider('Corte del ejemplo de enriquecimiento ('+('θ' if standard else 'φ')+')',.001,.999,.1,.001,key='objective_example')
     example=report_values(feed,membrane,example_cut); v=example['stage']
-    n=lambda value:sp.latex(sp.Float(f'{value:.12g}',12))
-    st.latex(fr'N_{{A,\mathrm{{referencia}}}}=({n(v.n_p)})({n(feed.z)})={n(example["reference"])}\;\mathrm{{lbmol/h}}')
-    st.latex(fr'N_A=({n(v.n_p)})({n(v.y_pa)})={n(v.n_a)}\;\mathrm{{lbmol/h}}')
-    st.latex(fr'J={n(v.n_a)}-{n(example["reference"])}={n(v.objective)}\;\mathrm{{lbmol/h}}')
+    from ui.math_steps import calculation,render_calculation,render_stage,context
+    values=context(feed,membrane,v,example)
+    reference=calculation('reference','Flujo de referencia',r'x_{FA}=N_{A,\mathrm{referencia}}/N_P',
+        [r'x_{FA}N_P=N_{A,\mathrm{referencia}}',r'N_{A,\mathrm{referencia}}=N_Px_{FA}'],
+        'n_p*z','Caudal de A en una corriente del mismo flujo total que el permeado, conservando la composición de alimentación.')
+    render_calculation(reference,values)
+    render_stage(feed,membrane,v,r'\theta' if standard else r'\phi',keys=('n_a','objective'))
     bars=go.Figure(go.Bar(x=['Sin enriquecimiento','Con enriquecimiento','Diferencia J'],y=[example['reference'],v.n_a,v.objective],marker_color=['#475569','#126B73','#B45309'],name='Flujo molar de A'))
     bars.update_layout(title='Comparación de A a igual caudal de corriente',yaxis_title='Flujo molar [lbmol/h]',xaxis_title='Corriente o diferencia',showlegend=True)
     st.plotly_chart(bars,width='stretch',key='objective_bars')

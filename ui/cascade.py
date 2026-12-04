@@ -7,6 +7,8 @@ from core.cut_expression import CutSpec
 from ui.components import table
 from ui.plots import curves,sankey
 from ui.exports import export_csv
+from ui.math_steps import render_stage,render_composition,calculation,render_calculation,context,number
+from core.units import ureg
 
 def render(feed,membrane):
     st.subheader('Permeado de una etapa, alimentación de la siguiente')
@@ -54,14 +56,14 @@ def render(feed,membrane):
     if st.session_state.get('cascade_stale',False):st.warning('Cascada histórica: la última solicitud fue inválida. Los resultados corresponden a la configuración anterior.')
     st.write(f'**Estado: {result.status}.** Etapas calculadas: {len(result.stages)}. Pureza final: {result.product_purity:.4%}. Flujo final: {result.product_flow:,.6f} lbmol/h.')
     st.write(f'Recuperación global A: {result.recovery:.4%} · Área total: {result.total_area:,.3f} ft² · J global: {result.global_objective:.6f} lbmol/h')
-    st.caption(f'Residuos globales relativos: total {result.mass_residual:.3e}; A {result.component_residual:.3e}. J global = N_P,final(y_PA,final−x_FA,0); no es la suma de Ji.')
+    st.caption('J global usa la composición de la alimentación inicial; no es la suma de los objetivos de cada etapa.')
     st.info('Recompresión y acondicionamiento sin pérdida de moles ni cambio de composición. Trabajo y costo no calculados.' if config.recompress else 'Sin recompresión: se verifica que cada presión de entrada sea compatible con el permeado previo.')
     if not result.stages:return
     rows=[]
     for i,(v,f) in enumerate(zip(result.stages,result.feeds),1):
         rows.append(dict(asdict(v),stage=i,p_r=f.p_r,p_p=f.p_p,cumulative_recovery=v.n_a/(feed.n_f*feed.z),cumulative_area=sum(s.area for s in result.stages[:i])))
     table(rows)
-    basis=st.radio('Base del Sankey',['Flujo total','Componente A'],horizontal=True)
+    basis=st.radio('Base del Sankey',['Flujo total','Componente A'],horizontal=True,label_visibility='collapsed')
     st.plotly_chart(sankey(result.stages,basis=='Componente A',config.recompress),width='stretch',key='cascade_sankey')
     st.plotly_chart(curves(rows,'stage',['y_pa'],'Pureza alcanzada en cada etapa',reference=config.target),width='stretch',key='cascade_purity')
     logarithmic=st.checkbox('Escala logarítmica de flujo')
@@ -72,7 +74,47 @@ def render(feed,membrane):
     st.plotly_chart(curves(rows,'stage',['cumulative_area'],'Superficie total acumulada',ylabel='Área [ft²]'),width='stretch',key='cascade_area')
     selected=st.selectbox('Inspeccionar etapa',range(len(result.stages)),format_func=lambda i:f'Etapa {i+1}')
     v=result.stages[selected]; f=result.feeds[selected]
-    st.latex(fr'J_{{{selected+1}}}={v.n_p:.8g}({v.y_pa:.8g}-{f.z:.8g})={v.objective:.8g}\;\mathrm{{lbmol/h}}')
-    st.latex(fr'{f.z:.8g}({f.n_f:.8g})={v.x_ra:.8g}({v.n_r:.8g})+{v.y_pa:.8g}({v.n_p:.8g})')
+    st.subheader(f'Desarrollo de la etapa {selected+1}')
+    conditions=st.session_state.cascade_conditions
+    material=membrane
+    if selected<len(conditions):
+        row=conditions[selected]
+        material=Membrane(row['pm_a'],row['pm_b'],row['thickness'])
+    st.write('El corte físico es una entrada manual.' if config.strategy=='manual' else 'El corte se obtiene mediante optimización numérica local: se comparan fronteras factibles, una malla y la búsqueda escalar acotada. Para enriquecimiento también se buscan raíces de J′. No es una optimización conjunta de todas las etapas.')
+    st.latex(fr'\boxed{{\phi_{{{selected+1}}}={number(v.phi)}}}')
+    if selected:
+        previous=result.stages[selected-1]
+        st.latex(fr'N_{{F,{selected+1}}}=N_{{P,{selected}}},\qquad x_{{FA,{selected+1}}}=y_{{PA,{selected}}}')
+        st.latex(fr'\boxed{{N_{{F,{selected+1}}}={number(previous.n_p)}\;\mathrm{{lbmol/h}}}},\qquad\boxed{{x_{{FA,{selected+1}}}={number(previous.y_pa)}}}')
+        st.caption('La conexión transfiere directamente el permeado: no agrega ni pierde moles.')
+    render_stage(f,material,v,keys=('alpha_star','r','n_p','n_r'))
+    render_composition(f,material,v)
+    render_stage(f,material,v,keys=('x_ra','alpha_ab','n_a','n_b','dp_a','dp_b','area','area_b','objective','recovery'))
+    st.subheader('Desarrollo global de la cascada')
+    st.write('Se toma como producto el último permeado y como referencia la alimentación inicial.')
+    final=result.stages[-1]
+    values=context(feed,membrane,final,{'z':feed.z,'n_f':feed.n_f,'recovery':result.recovery,'objective':result.global_objective})
+    global_items=[
+        calculation('recovery','Recuperación global de A',r'R_{A,global}N_{F,0}x_{FA,0}=N_{P,final}y_{PA,final}',[r'R_{A,global}=\frac{N_{P,final}y_{PA,final}}{N_{F,0}x_{FA,0}}'],'n_p*y_pa/(n_f*z)','Fracción del A inicial que alcanza el producto final, después de retirar todos los retenidos.'),
+        calculation('objective','Enriquecimiento global',r'J_{global}=N_{A,final}-N_{A,referencia}',[r'N_{A,referencia}=N_{P,final}x_{FA,0}',r'J_{global}=N_{P,final}(y_{PA,final}-x_{FA,0})'],'n_p*(y_pa-z)','Enriquecimiento del producto final respecto a la alimentación inicial.'),
+    ]
+    for item in global_items:render_calculation(item,values)
+    st.markdown('##### Área total instalada')
+    st.latex(r'A_{M,total}=\sum_{i=1}^{n}A_{M,i}=A_{M,1}+\cdots+A_{M,n}')
+    st.caption('Sustitución de valores conocidos con unidades')
+    st.latex(r'A_{M,total}='+ '+'.join(number(stage.area)+r'\;\mathrm{ft^2}' for stage in result.stages))
+    st.caption('Operaciones intermedias: acumulación de las superficies de cada etapa.')
+    for i in range(1,len(result.stages)):
+        subtotal=sum(stage.area for stage in result.stages[:i])
+        st.latex(fr'A_{{M,1:{i+1}}}=({number(subtotal)}+{number(result.stages[i].area)})\;\mathrm{{ft^2}}={number(subtotal+result.stages[i].area)}\;\mathrm{{ft^2}}')
+    st.latex(fr'\boxed{{A_{{M,total}}={number(result.total_area)}\;\mathrm{{ft^2}}}}')
+    st.caption('Superficie física acumulada; se suman áreas, no los enriquecimientos locales.')
+    with st.expander('Diagnóstico del solucionador numérico'):
+        st.caption(f'Residuos globales relativos: total {result.mass_residual:.3e}; A {result.component_residual:.3e}.')
+        st.latex(r'N_{F,0}=N_{P,final}+\sum_i N_{R,i}')
+        st.latex(r'N_{F,0}x_{FA,0}=N_{P,final}y_{PA,final}+\sum_i N_{R,i}x_{RA,i}')
+        st.write(f'Balance total: {feed.n_f:.12g} = {final.n_p+sum(stage.n_r for stage in result.stages):.12g} lbmol/h.')
+        st.write(f'Balance de A: {feed.n_f*feed.z:.12g} = {final.n_a+sum(stage.n_r*stage.x_ra for stage in result.stages):.12g} lbmol/h.')
+        st.write(f'Etapa seleccionada: residuo {v.residual:.8e}; método {v.method}; evaluaciones {v.evaluations}.')
     exported=[dict(r,run_id=st.session_state.run_id,model_version='0.1.0',strategy=config.strategy,termination=result.status,units='lbmol/h; ft²; psia',configuration=str(asdict(config))) for r in rows]
     st.download_button('Descargar cascada CSV',export_csv(exported),file_name='cascada.csv',mime='text/csv')

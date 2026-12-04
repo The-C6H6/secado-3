@@ -3,6 +3,19 @@ from pathlib import Path
 
 APP=Path(__file__).resolve().parents[1]/'app.py'
 
+def test_main_workings_are_not_equality_checks():
+    at=AppTest.from_file(APP,default_timeout=60).run()
+    assert not any('Lado' in e.value for e in at.latex)
+    assert any('Operaciones intermedias' in e.value for e in at.caption)
+    assert any(r'\boxed{A_M=' in e.value for e in at.latex)
+    at.radio(key='module').set_value('Optimización').run()
+    at.button(key='optimize').click().run()
+    assert not at.exception
+    assert any(e.label=='Diagnóstico del solucionador numérico' for e in at.expander)
+    at.button(key='simulate').click().run()
+    assert not at.exception
+    assert any('Desarrollo de la etapa' in e.value for e in at.subheader)
+
 def test_optimization_narrative_and_dynamic_derivatives():
     at=AppTest.from_file(APP,default_timeout=60).run()
     at.radio(key='module').set_value('Optimización').run()
@@ -12,7 +25,7 @@ def test_optimization_narrative_and_dynamic_derivatives():
     assert not any(r'\phi' in e.value for e in at.latex)
     at.button(key='optimize').click().run()
     assert not at.exception
-    assert any(e.label=='Diagnóstico numérico avanzado' for e in at.expander)
+    assert any(e.label=='Diagnóstico del solucionador numérico' for e in at.expander)
     assert len(at.get('plotly_chart'))>=14
     at.radio(key='module').set_value('Resolución 14.6').run()
     at.text_input(key='cut_text').set_value('n_p/n_r').run()
