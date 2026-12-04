@@ -7,3 +7,4 @@ __pycache__/
 .codex/
 .superpowers/
 artifacts/
+.playwright-mcp/
