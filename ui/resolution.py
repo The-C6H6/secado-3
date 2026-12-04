@@ -6,7 +6,7 @@ from core.models import Feed,Membrane,SolverConfig
 from core.units import convert_flow,convert_length,convert_pressure,convert_permeability,PERMEABILITY_UNITS,FLOW_UNITS,LENGTH_UNITS,PRESSURE_UNITS
 from core.cut_expression import CutSpec,CUT_PRESETS,NAMES
 from core.solver import make_grid,sweep,solve_at_theta,solve_4x4,residuals
-from core.presets import PROVENANCE,preset
+from core.presets import preset
 from ui.components import dirty,table,metrics,clear_results
 from ui.plots import curves,sankey
 
@@ -27,6 +27,12 @@ def set_cut():
 def insert_variable():
     st.session_state.cut_text+=' '+st.session_state.variable
     dirty()
+
+def select_operating_point():
+    s=st.session_state
+    if s.summary_theta is not None:
+        s.active_theta=s.summary_theta
+        s.input_theta=str(s.summary_theta)
 
 def apply_inputs(use_seader=False):
     s=st.session_state
@@ -144,10 +150,10 @@ def render():
         input_panel()
     f,m,cut=s.feed,s.membrane,s.cut
     with tabs[0]:
-        st.subheader('Separar aire: más producto o mayor pureza')
-        st.write('Una membrana más permeable al componente A enriquece el permeado. Aumentar el corte recupera más caudal, pero reduce su pureza. Ambas cámaras se modelan perfectamente mezcladas.')
-        st.info('Base: '+PROVENANCE['Aula']+(' Los parámetros activos fueron modificados por el usuario.' if s.inputs_modified else ''))
-        st.write(f'NF = {f.n_f:,.6f} lbmol/h · r = {f.r:.6g} · α* = {m.alpha_star:.6g} · espesor = {m.thickness:.8g} ft')
+        points=[i/10 for i in range(1,10)]
+        s.summary_theta=s.active_theta if s.active_theta in points else None
+        st.selectbox('Punto operativo θ',points,key='summary_theta',format_func=lambda value:f'{value:.1f}',
+                     on_change=select_operating_point,placeholder=f'θ actual: {s.active_theta:.8g}')
         if s.dirty:st.warning('Resultados históricos desactualizados: hay entradas sin aplicar o inválidas.')
         if f.p_p==0:st.warning('PP = 0 es un límite matemático idealizado de vacío.')
         if f.r>.99:st.warning('Presiones próximas: fuerzas impulsoras pequeñas; revisa acondicionamiento y residuos.')
@@ -158,10 +164,11 @@ def render():
             solutions=point_solver(f,m,cut,s.active_theta,config=s.solver_config)
             if not solutions:st.warning('El punto operativo solicitado no tiene raíz física; consulta las filas factibles de la tabla.')
             else:
-                branch=st.selectbox('Rama del punto operativo',range(len(solutions)),format_func=lambda i:f'Rama {i+1}: φ={solutions[i].phi:.6g}')
+                branch=0
+                if len(solutions)>1:
+                    branch=st.selectbox('Rama del punto operativo',range(len(solutions)),format_func=lambda i:f'Rama {i+1}: φ={solutions[i].phi:.6g}')
                 v=solutions[branch]
                 metrics(v)
-                st.write(f'θ definido = {v.theta:.8g}; φ físico = {v.phi:.8g}. Recuperación de A: {v.recovery:.3%}.')
                 st.plotly_chart(sankey([v],recompress=False),width='stretch',key='single_flow')
                 with st.expander('Inspeccionar cuatro ecuaciones y sustituciones'):
                     equation_report(f,m,v,cut)

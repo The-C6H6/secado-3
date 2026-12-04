@@ -3,6 +3,30 @@ from pathlib import Path
 
 APP=Path(__file__).resolve().parents[1]/'app.py'
 
+def test_summary_operating_point_selection():
+    from core.solver import solve_at_theta
+    at=AppTest.from_file(APP,default_timeout=30).run()
+    selector=at.selectbox(key='summary_theta')
+    assert selector.options==[f'{i/10:.1f}' for i in range(1,10)]
+    for theta in (.1,.9):
+        at.selectbox(key='summary_theta').set_value(theta).run()
+        assert not at.exception
+        assert at.session_state['active_theta']==theta
+        assert float(at.text_input(key='input_theta').value)==theta
+        result=solve_at_theta(at.session_state['feed'],at.session_state['membrane'],at.session_state['cut'],theta)[0]
+        assert at.metric[0].value==f'{result.y_pa:.3%}'
+    assert not any(s.label=='Rama del punto operativo' for s in at.selectbox)
+    assert not any('Separar aire:' in s.value for s in at.subheader)
+    assert not any('Recuperación de A:' in s.value for s in at.markdown)
+    at.text_input(key='input_theta').set_value('0.43').run()
+    at.button(key='solve').click().run()
+    assert not at.exception
+    assert at.session_state['active_theta']==.43
+    assert at.selectbox(key='summary_theta').value is None
+    at.selectbox(key='summary_theta').set_value(.2).run()
+    assert not at.exception
+    assert at.session_state['active_theta']==.2
+
 def test_app_initial_and_changed_inputs():
     at=AppTest.from_file(APP,default_timeout=30).run()
     assert not at.exception
