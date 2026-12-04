@@ -11,6 +11,11 @@ def test_workings_do_not_expose_pressure_differences():
         assert not {'dp_a','dp_b'} & {str(s) for s in item.expression.free_symbols}
         assert r'\Delta p' not in item.original+' '.join(item.algebra)
 
+def test_workings_only_develop_area_by_a():
+    keys=[item.key for item in stage_calculations()]
+    assert 'area' in keys
+    assert 'area_b' not in keys
+
 def test_exports_omit_pressure_difference_columns():
     from io import BytesIO
     import pandas as pd

@@ -89,7 +89,7 @@ def render(feed,membrane):
         st.caption('La conexión transfiere directamente el permeado: no agrega ni pierde moles.')
     render_stage(f,material,v,keys=('alpha_star','r','n_p','n_r'))
     render_composition(f,material,v)
-    render_stage(f,material,v,keys=('x_ra','alpha_ab','n_a','n_b','area','area_b','objective','recovery'))
+    render_stage(f,material,v,keys=('x_ra','alpha_ab','n_a','n_b','area','objective','recovery'))
     st.subheader('Desarrollo global de la cascada')
     st.write('Se toma como producto el último permeado y como referencia la alimentación inicial.')
     final=result.stages[-1]

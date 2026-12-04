@@ -29,7 +29,7 @@ def render(feed,membrane,cut,optimum,context,rows):
     t=r'\theta' if standard else r'\phi'
     render_stage(feed,membrane,v,t,keys=('alpha_star','r','n_p','n_r'))
     render_composition(feed,membrane,v,t,derivatives=True)
-    render_stage(feed,membrane,v,t,keys=('x_ra','alpha_ab','n_a','n_b','area','area_b','objective','recovery'))
+    render_stage(feed,membrane,v,t,keys=('x_ra','alpha_ab','n_a','n_b','area','objective','recovery'))
     st.caption('Las primas se refieren a '+symbol+'. Los valores conocidos se convierten mediante Pint; el corte óptimo es la entrada numérica de este desarrollo explícito.')
     st.subheader('Visualización del punto seleccionado')
     selected_values=dict(objective=v.objective,derivative=d['j_first'],second=d['j_second'],n_p=v.n_p,y_pa=v.y_pa,n_a=v.n_a,reference=d['reference'],area=v.area)
