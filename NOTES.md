@@ -1,0 +1,10 @@
+# Contexto persistente
+
+- Documento principal: `CALCULOS/ESPECIFICACION_CODEX_MEMBRANAS.md`, leído íntegramente. Stack autorizado por el usuario; no añadir dependencias nuevas sin consultar.
+- Aplicación Streamlit `app.py`; núcleo puro en `core/`, UI en `ui/`. Ejecutar `uv sync --locked`, `uv run pytest`, `uv run streamlit run app.py`. Alternativa de puerto local: 8527.
+- Rama creada: `feat/membrane-lab`. El proyecto inicialmente no tenía Git ni código. El entorno puede dar diferencia de propietario; usar excepción de confianza limitada al comando, `git -c safe.directory='C:/dev/SECADO 3' ...`, sin cambiar configuración global.
+- Seader coherente: PM impresas y 0.2 µm; benchmark redondeado separado s=2.98, NF=3343. Fixtures originales libro/aula inmutables. Nunca sustituir cálculos por referencias.
+- θ editable no equivale siempre a φ=NP/NF. Conservar singularidades del AST antes de simplificar; no inferir constancia a partir de unas pocas muestras. Seguridad cubre exponentes acumulados y expresiones abusivas.
+- Optimización local J=NP(y−zi); cascada actualiza zi/NFi y verifica balances globales. 100% exacto no se satisface mediante una tolerancia de pureza.
+- Streamlit elimina estado de widgets no renderizados: se preservan explícitamente las entradas al navegar. Resultados inválidos anteriores deben marcarse históricos y exportar restricciones reales.
+- Diseño guiado por Impeccable y sección 7: tema local claro, acento petróleo, controles nativos, columnas adaptables y unidades visibles; no CSS con clases generadas.

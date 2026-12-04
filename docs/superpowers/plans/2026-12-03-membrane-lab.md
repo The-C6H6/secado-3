@@ -15,3 +15,9 @@ Internal lbmol/h, ft, ft², psia; theta is user-defined and phi is physical. No 
 Reject nonfinite numbers and degenerate cuts; preserve multiple roots; distinguish infeasible intervals from solver failure; prevent stale results from being described as current; enforce global cascade balances and safe exported text.
 ## Verification
 For each task run failing tests before implementation and the complete available suite afterward. Final commands: uv sync --locked; uv run pytest; uv run python -m compileall -q core ui app.py. Review the full implementation before final commit.
+
+## Completion record
+- P0–P3 implemented with numerical reference tests.
+- P4: AppTest and desktop/narrow browser checks completed; fresh read-only review findings fixed.
+- Binding choices: supplied design direction takes precedence over visual concept alternatives; inline implementation preserves one writer; new repository stays on feat/membrane-lab without a remote or merge target.
+- Final verification and limitations: docs/VALIDATION.md.
