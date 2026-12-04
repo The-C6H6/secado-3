@@ -7,7 +7,7 @@ def safe_text(value):
     return value
 
 def safe_frame(rows):
-    return pd.DataFrame(rows).map(safe_text)
+    return pd.DataFrame(rows).drop(columns=['dp_a','dp_b'],errors='ignore').map(safe_text)
 
 def export_csv(rows):
     return safe_frame(rows).to_csv(index=False).encode('utf-8-sig')

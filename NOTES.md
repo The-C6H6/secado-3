@@ -1,5 +1,7 @@
 # Contexto persistente
 
+- Por petición del usuario, no presentar Δp_A/Δp_B como cálculos, columnas o exportaciones. El desarrollo de área sustituye directamente las composiciones y presiones; el núcleo conserva sus verificaciones físicas internas.
+
 - Optimización didáctica: `ui/optimization_theory.py` desarrolla balances/transporte, cuadrática, selección de raíz, J y derivadas; `ui/optimization_results.py` muestra sustituciones y gráficas. `core/optimization_report.py` obtiene coeficientes y derivadas del modelo SymPy compartido y comprueba raíces. Caso convencional usa θ; personalizados usan φ y restricciones sobre θ, sin prometer inversa ni exhaustividad. Se mantienen sensibilidad y cascadas.
 
 - Informe didáctico 4×4 en `ui/procedure.py`; ecuaciones físicas y comprobaciones en `core/procedure.py`, nomenclatura central en `core/notation.py`. Inspecciona punto activo, filas (incluidas ramas/no factibles) y óptimo vigente. Usa θ solo para el corte convencional y φ para otros cortes; conserva el motor científico. Diagnóstico residual secundario con comprobación de denominadores originales.

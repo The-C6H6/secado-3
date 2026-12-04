@@ -5,6 +5,20 @@ from core.membrane import solve_at_phi
 from ui.math_steps import stage_calculations,optimization_calculations,evaluate,context
 from core.optimization_report import report_values
 
+def test_workings_do_not_expose_pressure_differences():
+    for item in stage_calculations():
+        assert item.key not in ('dp_a','dp_b')
+        assert not {'dp_a','dp_b'} & {str(s) for s in item.expression.free_symbols}
+        assert r'\Delta p' not in item.original+' '.join(item.algebra)
+
+def test_exports_omit_pressure_difference_columns():
+    from io import BytesIO
+    import pandas as pd
+    from ui.exports import export_csv,export_excel
+    rows=[dict(n_p=10,dp_a=2,dp_b=3)]
+    assert list(pd.read_csv(BytesIO(export_csv(rows))).columns)==['n_p']
+    assert list(pd.read_excel(BytesIO(export_excel({'resultados':rows},{})),sheet_name='resultados').columns)==['n_p']
+
 @pytest.mark.parametrize('name',['Aula','Seader'])
 def test_explicit_workings_match_solver_and_dimensions(name):
     f,m=preset(name); v=solve_at_phi(f,m,.3)

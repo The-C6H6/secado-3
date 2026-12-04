@@ -79,7 +79,7 @@ def render(feed,membrane,active,cut):
     st.latex(r'(\alpha^{*}_{A,B}-1)qy_{PA}^2-[1+(\alpha^{*}_{A,B}-1)(x_{FA}+q)]y_{PA}+\alpha^{*}_{A,B}x_{FA}=0')
     render_stage(f,m,v,t,keys=('alpha_star','r','n_p','n_r'))
     render_composition(f,m,v,t)
-    render_stage(f,m,v,t,keys=('x_ra','alpha_ab','n_a','n_b','dp_a','dp_b','area','area_b','objective','recovery'))
+    render_stage(f,m,v,t,keys=('x_ra','alpha_ab','n_a','n_b','area','area_b','objective','recovery'))
     if not report['accepted']:st.error('El punto no supera las comprobaciones físicas; consulta el diagnóstico.')
     with st.expander('Diagnóstico del solucionador numérico'):
         if report['accepted']:st.success('Balances, ecuaciones originales y restricciones físicas verificados para este punto.')
