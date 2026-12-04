@@ -5,6 +5,8 @@ APP=Path(__file__).resolve().parents[1]/'app.py'
 
 def test_main_workings_are_not_equality_checks():
     at=AppTest.from_file(APP,default_timeout=60).run()
+    assert all('A_M,B [ft²]' not in frame.value.columns for frame in at.dataframe)
+    assert any('A_M [ft²]' in frame.value.columns for frame in at.dataframe)
     assert not any('Lado' in e.value for e in at.latex)
     assert any('Operaciones intermedias' in e.value for e in at.caption)
     assert any(r'\boxed{A_M=' in e.value for e in at.latex)
@@ -15,6 +17,7 @@ def test_main_workings_are_not_equality_checks():
     at.button(key='simulate').click().run()
     assert not at.exception
     assert any('Desarrollo de la etapa' in e.value for e in at.subheader)
+    assert all('A_M,B [ft²]' not in frame.value.columns for frame in at.dataframe)
 
 def test_optimization_narrative_and_dynamic_derivatives():
     at=AppTest.from_file(APP,default_timeout=60).run()

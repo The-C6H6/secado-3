@@ -37,7 +37,7 @@ def dirty():
     st.session_state.dirty=True
 
 def table(rows,key=None):
-    frame=pd.DataFrame(rows).drop(columns=['dp_a','dp_b'],errors='ignore')
+    frame=pd.DataFrame(rows).drop(columns=['dp_a','dp_b','area_b'],errors='ignore')
     labels=dict(TABLE_LABELS)
     flow_unit=st.session_state.get('display_flow','lbmol/h')
     area_unit=st.session_state.get('display_area','ft²')
