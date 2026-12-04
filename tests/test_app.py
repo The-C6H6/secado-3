@@ -36,6 +36,8 @@ def test_summary_operating_point_selection():
     from core.solver import solve_at_theta
     at=AppTest.from_file(APP,default_timeout=30).run()
     selector=at.selectbox(key='summary_theta')
+    assert selector.value==.1
+    assert at.text_input(key='input_theta').value=='0.1'
     assert selector.options==[f'{i/10:.1f}' for i in range(1,10)]
     for theta in (.1,.9):
         at.selectbox(key='summary_theta').set_value(theta).run()
@@ -55,6 +57,9 @@ def test_summary_operating_point_selection():
     at.selectbox(key='summary_theta').set_value(.2).run()
     assert not at.exception
     assert at.session_state['active_theta']==.2
+    at.button(key='restore_aula').click().run()
+    assert at.selectbox(key='summary_theta').value==.1
+    assert at.text_input(key='input_theta').value=='0.1'
 
 def test_app_initial_and_changed_inputs():
     at=AppTest.from_file(APP,default_timeout=30).run()

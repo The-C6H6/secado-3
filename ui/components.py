@@ -20,9 +20,9 @@ TABLE_LABELS['phi']='φ = N_P/N_F'
 
 def initialize():
     f,m=preset('Aula')
-    st.session_state.update(feed=f,membrane=m,cut=CutSpec(),preset_name='Aula',classroom_only=True,inputs_modified=False,results=sweep(f,m,CutSpec(),[i/10 for i in range(1,10)]),run_id=__import__('uuid').uuid4().hex[:12],dirty=False,active_theta=.4)
+    st.session_state.update(feed=f,membrane=m,cut=CutSpec(),preset_name='Aula',classroom_only=True,inputs_modified=False,results=sweep(f,m,CutSpec(),[i/10 for i in range(1,10)]),run_id=__import__('uuid').uuid4().hex[:12],dirty=False,active_theta=.1)
     st.session_state.update(active_method='explicit',solver_config=SolverConfig())
-    values={'z':f.z,'flow':f.n_f,'p_f':f.p_f,'p_r':f.p_r,'p_p':f.p_p,'temperature':f.temperature,'thickness':.2,'pm_a':m.pm_a,'pm_b':m.pm_b,'theta':.4,'lo':.1,'hi':.9,'step':.1,'tolerance':1e-8}
+    values={'z':f.z,'flow':f.n_f,'p_f':f.p_f,'p_r':f.p_r,'p_p':f.p_p,'temperature':f.temperature,'thickness':.2,'pm_a':m.pm_a,'pm_b':m.pm_b,'theta':.1,'lo':.1,'hi':.9,'step':.1,'tolerance':1e-8}
     for k,v in values.items():
         st.session_state['input_'+k]=str(v)
     for k,v in dict(flow_unit='lbmol/h',pressure_unit='psia',length_unit='µm',pm_a_unit='English',pm_b_unit='English',cut_text='n_p/n_f',component_a='O₂',component_b='N₂',composition_unit='Fracción').items():
