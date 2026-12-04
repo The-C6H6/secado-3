@@ -27,8 +27,7 @@ with st.sidebar:
         st.number_input('Decimales',min_value=2,max_value=10,value=6,key='display_precision')
 
 st.title('Separación por membranas' if module=='Resolución 14.6' else 'Optimización del enriquecimiento')
-state_label='Aula · valores modificados' if st.session_state.inputs_modified else 'Aula'
-st.caption(f'Configuración: {state_label} · Corrida {st.session_state.run_id}')
+st.caption('VAZQUEZ PEREZ DIEGO  \n3IV96  \nPROCESOS DE SEPARACIÓN POR MEMBRANA Y LOS QUE INVOLUCRAN UNA FASE SOLIDA  \nPROYECTO 3ER PARCIAL')
 if module=='Resolución 14.6':
     resolution.render()
 else:
