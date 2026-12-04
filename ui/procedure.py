@@ -81,7 +81,7 @@ def render(feed,membrane,active,cut):
         st.latex(substituted_latex(eq,known))
         if i==3:
             t=r'\theta' if conventional else r'\phi'
-            for tex in [fr'N_P={t}N_F,\quad N_R=(1-{t})N_F',fr'x_{{FA}}=x_{{RA}}(1-{t})+y_{{PA}}{t}',r'\boxed{x_{RA}=\frac{x_{FA}-y_{PA}CUT}{1-CUT}}'.replace('CUT',t)]:
+            for tex in [fr'N_P={t}\,N_F,\quad N_R=(1-{t})N_F',fr'x_{{FA}}=x_{{RA}}(1-{t})+y_{{PA}}{t}',r'\boxed{x_{RA}=\frac{x_{FA}-y_{PA}CUT}{1-CUT}}'.replace('CUT',t)]:
                 st.latex(tex)
             st.latex(fr'{n(f.z)}=x_{{RA}}(1-{n(v.phi)})+y_{{PA}}({n(v.phi)})')
             st.latex(fr'{n(f.z)}=({n(1-v.phi)})x_{{RA}}+({n(v.phi)})y_{{PA}}')
@@ -105,7 +105,7 @@ def render(feed,membrane,active,cut):
     st.markdown('#### Flujos, fuerzas impulsoras y superficie')
     t=r'\theta' if conventional else r'\phi'
     calculations=[
-        (fr'N_P={t}N_F',fr'N_P=({n(v.phi)})({n(f.n_f)})={n(v.n_p)}\;\mathrm{{lbmol/h}}'),
+        (fr'N_P={t}\,N_F',fr'N_P=({n(v.phi)})({n(f.n_f)})={n(v.n_p)}\;\mathrm{{lbmol/h}}'),
         (r'N_R=N_F-N_P',fr'N_R={n(f.n_f)}-{n(v.n_p)}={n(v.n_r)}\;\mathrm{{lbmol/h}}'),
         (r'N_A=N_Py_{PA}',fr'N_A=({n(v.n_p)})({n(v.y_pa)})={n(v.n_a)}\;\mathrm{{lbmol/h}}'),
         (r'N_B=N_P(1-y_{PA})',fr'N_B=({n(v.n_p)})(1-{n(v.y_pa)})={n(v.n_b)}\;\mathrm{{lbmol/h}}'),

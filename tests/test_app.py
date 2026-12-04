@@ -3,6 +3,17 @@ from pathlib import Path
 
 APP=Path(__file__).resolve().parents[1]/'app.py'
 
+def test_procedure_latex_separates_cut_from_feed_symbol():
+    import re
+    at=AppTest.from_file(APP,default_timeout=30).run()
+    for expression,symbol in [('n_p/n_f','theta'),('n_p/n_r','phi')]:
+        at.text_input(key='cut_text').set_value(expression).run()
+        at.button(key='solve').click().run()
+        assert not at.exception
+        formulas=[element.value for element in at.latex]
+        assert not any(re.search(r'\\(?:theta|phi)[A-Za-z]',formula) for formula in formulas)
+        assert any('N_P=\\'+symbol+r'\,N_F' in formula for formula in formulas)
+
 def test_procedure_rows_custom_cut_and_optimum():
     at=AppTest.from_file(APP,default_timeout=45).run()
     selector=at.selectbox(key='procedure_point')
