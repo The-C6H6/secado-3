@@ -38,6 +38,10 @@ def dirty():
 
 def table(rows,key=None):
     frame=pd.DataFrame(rows).drop(columns=['dp_a','dp_b','area_b'],errors='ignore')
+    show_index='stage' in frame
+    if show_index:
+        frame=frame.set_index('stage').rename_axis(None)
+        frame=frame.drop(columns=['residual','evaluations','status'],errors='ignore')
     labels=dict(TABLE_LABELS)
     flow_unit=st.session_state.get('display_flow','lbmol/h')
     area_unit=st.session_state.get('display_area','ft²')
@@ -54,7 +58,7 @@ def table(rows,key=None):
     display=frame[columns].rename(columns=labels)
     precision=int(st.session_state.get('display_precision',6))
     formats={c:f'{{:.{precision}f}}' for c in display.select_dtypes('number').columns}
-    st.dataframe(display.style.format(formats,na_rep='—'),hide_index=True,width='stretch',key=key)
+    st.dataframe(display.style.format(formats,na_rep='—'),hide_index=not show_index,width='stretch',key=key)
 
 def metrics(v):
     cols=list(st.columns(2))+list(st.columns(2))
