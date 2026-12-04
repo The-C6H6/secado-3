@@ -1,5 +1,7 @@
 # Contexto persistente
 
+- Formulario de operación ordenado en Alimentación, Presiones y Membrana. Cada magnitud y su unidad comparten fila; PF/PR/PP comparten un selector previo. Se conservan las claves de estado al reorganizar controles.
+
 - Se retiró la pestaña Validación y su hoja del informe Excel por petición del usuario. Se mantienen las comprobaciones físicas internas y las pruebas científicas automatizadas.
 
 - Cambio solicitado: la interfaz solo carga/restaura Aula; se eliminó el selector Seader/Aula/Personalizado/Benchmark. Los campos siguen editables y se etiqueta «Aula · valores modificados». Seader y benchmark permanecen internos para pruebas/referencias científicas, no como opciones de configuración.

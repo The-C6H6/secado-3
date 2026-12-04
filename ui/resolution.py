@@ -13,6 +13,13 @@ from ui.plots import curves,sankey
 def number(label,key):
     return st.text_input(label,key='input_'+key,on_change=dirty)
 
+def quantity_input(label,key,unit_label,options,unit_key):
+    value_column,unit_column=st.columns([2,1])
+    with value_column:
+        number(label,key)
+    with unit_column:
+        st.selectbox(unit_label,options,key=unit_key,on_change=dirty)
+
 def set_cut():
     st.session_state.cut_text=CUT_PRESETS[st.session_state.cut_preset]
     dirty()
@@ -47,30 +54,31 @@ def apply_inputs(use_seader=False):
 
 def input_panel():
     st.subheader('Condiciones de operación')
-    a,b,c=st.columns(3)
-    with a:
-        st.text_input('Componente A',key='component_a',on_change=dirty)
-        number('Composición z','z')
-        st.selectbox('Base de composición',['Fracción','Porcentaje'],key='composition_unit',on_change=dirty)
-        number('Caudal de alimentación','flow')
-        st.selectbox('Unidad de caudal',list(FLOW_UNITS),key='flow_unit',on_change=dirty)
-    with b:
-        st.text_input('Componente B',key='component_b',on_change=dirty)
-        number('Presión de alimentación PF','p_f')
-        number('Presión de retentado PR','p_r')
-        number('Presión de permeado PP','p_p')
-        st.selectbox('Unidad de presión absoluta',list(PRESSURE_UNITS),key='pressure_unit',on_change=dirty)
-    with c:
-        number('Temperatura [°F] · informativa','temperature')
-        number('Espesor selectivo','thickness')
-        st.selectbox('Unidad de espesor',list(LENGTH_UNITS),key='length_unit',on_change=dirty)
+    st.markdown('#### Alimentación')
     a,b=st.columns(2)
     with a:
-        number('Permeabilidad PM_A','pm_a')
-        st.selectbox('Unidad PM_A',PERMEABILITY_UNITS,key='pm_a_unit',on_change=dirty)
+        st.text_input('Componente A',key='component_a',on_change=dirty)
     with b:
-        number('Permeabilidad PM_B','pm_b')
-        st.selectbox('Unidad PM_B',PERMEABILITY_UNITS,key='pm_b_unit',on_change=dirty)
+        st.text_input('Componente B',key='component_b',on_change=dirty)
+    quantity_input('Composición de A en la alimentación z','z','Base de composición',['Fracción','Porcentaje'],'composition_unit')
+    quantity_input('Caudal de alimentación','flow','Unidad de caudal',list(FLOW_UNITS),'flow_unit')
+    number('Temperatura [°F] · informativa','temperature')
+
+    st.markdown('#### Presiones')
+    st.selectbox('Unidad de presión absoluta',list(PRESSURE_UNITS),key='pressure_unit',on_change=dirty)
+    st.caption('La unidad seleccionada se aplica a PF, PR y PP.')
+    a,b,c=st.columns(3)
+    with a:
+        number('Presión de alimentación PF','p_f')
+    with b:
+        number('Presión de retentado PR','p_r')
+    with c:
+        number('Presión de permeado PP','p_p')
+
+    st.markdown('#### Membrana')
+    quantity_input('Espesor selectivo','thickness','Unidad de espesor',list(LENGTH_UNITS),'length_unit')
+    quantity_input('Permeabilidad PM_A','pm_a','Unidad PM_A',PERMEABILITY_UNITS,'pm_a_unit')
+    quantity_input('Permeabilidad PM_B','pm_b','Unidad PM_B',PERMEABILITY_UNITS,'pm_b_unit')
     st.caption('English = lbmol·ft/(ft²·h·psi). Pa-base = cm³(STP)·cm/(cm²·s·Pa). STP: 0 °C y 1 atm; volumen molar convencional 359 ft³/lbmol. Temperatura informativa: no modifica PM.')
     with st.expander('Conversión de permeabilidad paso a paso'):
         st.latex(r'P[Barrer]=P[Pa\text{-base}]\frac{101325}{76}10^{10},\quad P[English]=P[Barrer]\,5.584\times10^{-12}')
