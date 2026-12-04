@@ -70,3 +70,5 @@ Validación ejecutada: 67 pruebas de núcleo, seguridad del parser, raíces múl
 ## Alcance
 
 P0–P3 implementados y P4 verificado. Sensibilidad 6×6 y dos criterios alternativos están disponibles. GPU, dependencia térmica, costos de compresión, optimización global de cascada, exportación PDF y tratamiento de mezclas reales quedan fuera de esta versión, conforme a las extensiones opcionales del documento. El cálculo es educativo y requiere validación adicional antes de diseño industrial.
+
+# secado-3
