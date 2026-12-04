@@ -9,6 +9,10 @@ def test_app_initial_and_changed_inputs():
     assert [tab.label for tab in at.tabs]==['Resumen','Datos y ecuaciones','Tabla y gráficas']
     assert not any(s.label=='Referencia independiente' for s in at.selectbox)
     assert at.session_state['feed'].z == .21
+    hidden={'z alimentación','NF [lbmol/h]','Estado','Rama','J [lbmol/h]',
+            'ΔpA [psia]','ΔpB [psia]','Residuo máximo','Evaluaciones','Método'}
+    assert hidden.isdisjoint(at.dataframe[0].value.columns)
+    assert 'yPA [fracción]' in at.dataframe[0].value.columns
     at.text_input(key='input_z').set_value('0.30').run()
     at.button(key='solve').click().run()
     assert not at.exception

@@ -169,7 +169,8 @@ def render():
         st.caption('Modelo binario con permeabilidades constantes. Sin resistencias externas ni ley térmica. Requiere validación adicional para diseño industrial.')
     with tabs[2]:
         if s.dirty:st.warning('Tabla histórica: corresponde a la última corrida válida.')
-        table(s.results)
+        hidden_columns={'z','n_f','status','branch','objective','dp_a','dp_b','residual','evaluations','method'}
+        table([{k:v for k,v in row.items() if k not in hidden_columns} for row in s.results])
         valid=[r for r in s.results if r['status']=='válido']
         if valid:
             axis=st.selectbox('Eje horizontal',['theta','phi'],format_func=lambda v:'θ definido' if v=='theta' else 'φ físico')
