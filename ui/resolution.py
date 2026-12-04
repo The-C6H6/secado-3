@@ -1,13 +1,11 @@
 from dataclasses import asdict
 from uuid import uuid4
-import pandas as pd
 import sympy as sp
 import streamlit as st
 from core.models import Feed,Membrane,SolverConfig
 from core.units import convert_flow,convert_length,convert_pressure,convert_permeability,PERMEABILITY_UNITS,FLOW_UNITS,LENGTH_UNITS,PRESSURE_UNITS
 from core.cut_expression import CutSpec,CUT_PRESETS,NAMES
 from core.solver import make_grid,sweep,solve_at_theta,solve_4x4,residuals
-from core.membrane import solve_at_phi
 from core.presets import PROVENANCE,preset
 from ui.components import dirty,table,metrics,clear_results
 from ui.plots import curves,sankey
@@ -131,24 +129,9 @@ def equation_report(f,m,v,cut):
     st.latex(fr'A_M=\frac{{{v.n_a:.8g}}}{{({m.perm_a:.8g})({v.dp_a:.8g})}}={v.area:.8g}\;\mathrm{{ft^2}}')
     st.write(f'Área por B: {v.area_b:,.6f} ft². Diferencia relativa: {abs(v.area-v.area_b)/v.area:.3e}. Método: {v.method}; evaluaciones: {v.evaluations}.')
 
-def validation(f,m):
-    st.subheader('Datos publicados frente al modelo activo')
-    name=st.selectbox('Referencia independiente',['Aula','Seader'])
-    frame=pd.read_csv('data/seader_reference.csv' if name=='Seader' else 'data/classroom_reference.csv')
-    rows=[]
-    for ref in frame.to_dict('records'):
-        v=solve_at_phi(f,m,ref['theta'])
-        for field in ('x_ra','y_pa','alpha_ab','area_ft2'):
-            calculated=v.area if field=='area_ft2' else getattr(v,field)
-            rows.append(dict(theta=ref['theta'],variable=field,publicado=ref[field],calculado=calculated,diferencia=calculated-ref[field],diferencia_relativa=(calculated-ref[field])/ref[field]))
-    st.session_state.validation=rows
-    st.dataframe(pd.DataFrame(rows),hide_index=True,width='stretch')
-    st.caption('Las referencias siempre usan θ=φ. Seader se conserva únicamente como comparación bibliográfica; sus constantes difieren de Aula. Aula conserva discrepancias; no representa incertidumbre experimental medida.')
-    st.write('Aula, θ=0.9: la transcripción xRA=0.0997 difiere del balance con yPA=0.2223, que da xRA=0.0993. El fixture se conserva.')
-
 def render():
     s=st.session_state
-    tabs=st.tabs(['Resumen','Datos y ecuaciones','Tabla y gráficas','Validación'])
+    tabs=st.tabs(['Resumen','Datos y ecuaciones','Tabla y gráficas'])
     with tabs[1]:
         input_panel()
     f,m,cut=s.feed,s.membrane,s.cut
@@ -187,4 +170,3 @@ def render():
                 valid=[r for r in valid if r['branch']==chosen]
             for i,(ys,title,reference) in enumerate([(['y_pa','x_ra'],'¿Cómo cambian las composiciones?',f.z),(['n_p','n_a'],'¿Cuánto producto y cuánto A se recuperan?',None),(['alpha_ab'],'¿Cómo varía la separación efectiva?',m.alpha_star),(['area'],'¿Qué superficie requiere el corte?',None),(['recovery','y_pa'],'Recuperación y pureza: magnitudes distintas',None)]):
                 st.plotly_chart(curves(valid,axis,ys,title,reference=reference),width='stretch',key=f'resolution_plot_{i}')
-    with tabs[3]:validation(f,m)

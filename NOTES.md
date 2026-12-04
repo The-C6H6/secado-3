@@ -1,5 +1,7 @@
 # Contexto persistente
 
+- Se retiró la pestaña Validación y su hoja del informe Excel por petición del usuario. Se mantienen las comprobaciones físicas internas y las pruebas científicas automatizadas.
+
 - Cambio solicitado: la interfaz solo carga/restaura Aula; se eliminó el selector Seader/Aula/Personalizado/Benchmark. Los campos siguen editables y se etiqueta «Aula · valores modificados». Seader y benchmark permanecen internos para pruebas/referencias científicas, no como opciones de configuración.
 
 - Documento principal: `CALCULOS/ESPECIFICACION_CODEX_MEMBRANAS.md`, leído íntegramente. Stack autorizado por el usuario; no añadir dependencias nuevas sin consultar.

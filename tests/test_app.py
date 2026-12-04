@@ -6,6 +6,8 @@ APP=Path(__file__).resolve().parents[1]/'app.py'
 def test_app_initial_and_changed_inputs():
     at=AppTest.from_file(APP,default_timeout=30).run()
     assert not at.exception
+    assert [tab.label for tab in at.tabs]==['Resumen','Datos y ecuaciones','Tabla y gráficas']
+    assert not any(s.label=='Referencia independiente' for s in at.selectbox)
     assert at.session_state['feed'].z == .21
     at.text_input(key='input_z').set_value('0.30').run()
     at.button(key='solve').click().run()

@@ -61,8 +61,6 @@ def exports():
         tables['optimización']=[asdict(s.optimum.stage)]
     if 'cascade_result' in s:
         tables['cascada']=[asdict(v) for v in s.cascade_result.stages]
-    if 'validation' in s:
-        tables['validación']=s.validation
     metadata=dict(run_id=s.run_id,model_version='0.1.0',preset=s.preset_name,**asdict(s.feed),**asdict(s.membrane),cut=s.cut.expression,units='lbmol/h; ft; ft²; psia',criterion='J=NP(y-z)',status='histórico desactualizado' if s.dirty else 'vigente')
     metadata['inputs_modified']=s.inputs_modified
     metadata['optimization']=json.dumps(s.get('optimum_context',{}),ensure_ascii=False)

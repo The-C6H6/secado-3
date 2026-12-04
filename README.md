@@ -25,10 +25,10 @@ No requiere `.env`, credenciales, base de datos ni servicios externos. La primer
 1. La aplicación inicia exclusivamente con los valores de **Aula**. El botón **Restaurar valores de Aula** recupera esos datos; no hay selector de presets. Los campos siguen siendo editables y los cambios aplicados se identifican como **Aula · valores modificados**.
 2. En **Datos y ecuaciones**, introduce composición, caudal, presiones absolutas, espesor y permeabilidades. A y B admiten unidades independientes. Expande la conversión para ver los pasos y copiar notación científica.
 3. Define el corte, rango e incremento; pulsa **Resolver problema**. **Rango Seader** calcula los seis puntos publicados. Los extremos 0.01/0.99 son opcionales en la malla normal.
-4. Consulta el punto operativo en **Resumen**, las cuatro ecuaciones y sus residuos, las ramas, las tablas y las diferencias respecto al libro/aula. Cambiar de módulo conserva las entradas. Una entrada inválida conserva el último resultado, marcado histórico.
+4. Consulta el punto operativo en **Resumen**, las cuatro ecuaciones y sus residuos, las ramas, las tablas y las gráficas. Cambiar de módulo conserva las entradas. Una entrada inválida conserva el último resultado, marcado histórico.
 5. **Optimización** usa los parámetros ya aplicados. Selecciona criterio y restricciones y pulsa **Calcular óptimo**. La deducción y las curvas se calculan con los parámetros activos. **Usar óptimo en calculadora** actualiza el punto operativo.
 6. En **Membranas en serie**, elige etapas fijas o pureza objetivo, estrategia, flujo mínimo y recompresión. Las condiciones por etapa son editables. Los resultados parciales y la razón de terminación permanecen visibles.
-7. Descarga CSV o Excel. Excel incluye entradas y las tablas disponibles de resultados, optimización, cascada y validación. Las tablas permiten cambiar precisión y unidades de presentación sin alterar el modelo.
+7. Descarga CSV o Excel. Excel incluye entradas y las tablas disponibles de resultados, optimización y cascada. Las tablas permiten cambiar precisión y unidades de presentación sin alterar el modelo.
 
 Los campos numéricos de resolución aceptan notación científica y punto decimal. Los errores de letras, valores no finitos, negativos y divisiones por cero producen mensajes en español.
 
