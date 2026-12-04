@@ -53,3 +53,10 @@ def test_4x4_modified_feed_with_perturbed_seed(z,s,r,nf):
 def test_balance_degenerate_expression_rejected():
     with pytest.raises(ValueError,match='degenerado'):
         solve_at_theta(*preset(),CutSpec('(n_p+n_r)/n_f'),1)
+
+def test_transport_degenerate_cuts_rejected():
+    f,m=preset()
+    with pytest.raises(ValueError,match='degenerado'):
+        solve_at_theta(replace(f,p_p=0),m,CutSpec('alpha_ab'),m.alpha_star)
+    with pytest.raises(ValueError,match='degenerado'):
+        solve_at_theta(f,m,CutSpec('alpha_ab*x_ra*(1-y_pa)-y_pa*(1-x_ra)'),0)

@@ -61,7 +61,9 @@ def ensure_determining(feed,membrane,cut_spec):
     """Reject algebraic constants after eliminating fixed inputs and balances."""
     p,y=sp.symbols('physical_phi physical_y')
     nf=sp.Rational(str(feed.n_f)); z=sp.Rational(str(feed.z))
-    reduced=sp.cancel(cut_spec.symbolic.xreplace({NAMES['n_f']:nf,NAMES['z']:z,NAMES['n_p']:nf*p,NAMES['n_r']:nf*(1-p),NAMES['n_a']:nf*p*y,NAMES['n_b']:nf*p*(1-y),NAMES['x_ra']:(z-p*y)/(1-p),NAMES['y_pa']:y}))
+    x=(z-p*y)/(1-p)
+    alpha=sp.Rational(str(membrane.alpha_star)) if feed.r==0 else y*(1-x)/(x*(1-y))
+    reduced=sp.cancel(cut_spec.symbolic.xreplace({NAMES['n_f']:nf,NAMES['z']:z,NAMES['n_p']:nf*p,NAMES['n_r']:nf*(1-p),NAMES['n_a']:nf*p*y,NAMES['n_b']:nf*p*(1-y),NAMES['x_ra']:x,NAMES['y_pa']:y,NAMES['alpha_ab']:alpha}))
     if membrane.alpha_star==1:
         reduced=sp.cancel(reduced.subs({y:z,NAMES['alpha_ab']:1}))
     if not reduced.free_symbols:
