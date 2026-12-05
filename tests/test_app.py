@@ -3,6 +3,14 @@ from pathlib import Path
 
 APP=Path(__file__).resolve().parents[1]/'app.py'
 
+def test_cascade_initial_proposed_values():
+    at=AppTest.from_file(APP,default_timeout=60).run()
+    at.radio(key='module').set_value('Optimización').run()
+    assert next(w for w in at.selectbox if w.label=='Modo de cascada').value=='Pureza objetivo'
+    assert next(w for w in at.number_input if w.label=='Pureza objetivo [%]').value==60.
+    assert next(w for w in at.number_input if w.label=='Etapas fijas').value==3
+    assert next(w for w in at.checkbox if w.label=='Recompresión entre etapas').value
+
 def test_main_workings_are_not_equality_checks():
     at=AppTest.from_file(APP,default_timeout=60).run()
     assert all('A_M,B [ft²]' not in frame.value.columns for frame in at.dataframe)
@@ -14,6 +22,7 @@ def test_main_workings_are_not_equality_checks():
     at.button(key='optimize').click().run()
     assert not at.exception
     assert any(e.label=='Diagnóstico del solucionador numérico' for e in at.expander)
+    next(w for w in at.selectbox if w.label=='Modo de cascada').set_value('Número fijo')
     at.button(key='simulate').click().run()
     assert not at.exception
     assert any('Desarrollo de la etapa' in e.value for e in at.subheader)
@@ -128,6 +137,7 @@ def test_optimization_and_cascade_ui():
     at.button(key='optimize').click().run()
     assert not at.exception
     assert at.session_state['optimum'].stage.objective > 0
+    next(w for w in at.selectbox if w.label=='Modo de cascada').set_value('Número fijo')
     at.button(key='simulate').click().run()
     assert not at.exception
     assert len(at.session_state['cascade_result'].stages)==3

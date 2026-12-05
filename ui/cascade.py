@@ -15,11 +15,11 @@ def render(feed,membrane):
     st.write('Cada etapa usa su propia composición x_FA,i y caudal N_F,i. Los retentados salen del sistema. La maximización local de Ji no garantiza un óptimo global ni el menor número de etapas.')
     with st.form('cascade_form'):
         a,b=st.columns(2)
-        mode=a.selectbox('Modo de cascada',['Número fijo','Pureza objetivo'])
+        mode=a.selectbox('Modo de cascada',['Número fijo','Pureza objetivo'],index=1)
         strategy=b.selectbox('Estrategia por etapa',['Máximo enriquecimiento neto J','Máxima pureza factible','Corte manual'])
         a,b,c=st.columns(3)
         count=a.number_input('Etapas fijas',min_value=1,max_value=100,value=3)
-        target=b.number_input('Pureza objetivo [%]',min_value=.01,max_value=100.,value=80.)
+        target=b.number_input('Pureza objetivo [%]',min_value=.01,max_value=100.,value=60.)
         maximum=c.number_input('Límite de etapas',min_value=1,max_value=100,value=30)
         a,b,c=st.columns(3)
         flow=a.number_input('Flujo mínimo de producto [lbmol/h]',min_value=0.,value=0.)
