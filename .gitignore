@@ -8,3 +8,5 @@ __pycache__/
 .superpowers/
 artifacts/
 .playwright-mcp/
+AGENTS.md
+.CALCULOS/*
