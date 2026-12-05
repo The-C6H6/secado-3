@@ -1,5 +1,7 @@
 # Contexto persistente
 
+- Excel: `ui/excel_model.py` genera fórmulas nativas para composiciones, balances, recuperación y área; `ui/table_schema.py` comparte columnas/unidades con las tablas Streamlit. Las entradas numéricas son editables; la cascada enlaza el permeado previo. Los cortes optimizados/personalizados y el número de etapas permanecen importados (Excel no reoptimiza). Cuatro gráficos XY de cascada enlazados a resultados, incluida la referencia de pureza. Hojas auxiliares de cálculo ocultas, sin columnas adicionales en los resúmenes. Verificado con recálculo real en Microsoft Excel cambiando caudal y presión.
+
 - Por petición del usuario, no presentar Δp_A/Δp_B como cálculos, columnas o exportaciones. El desarrollo de área sustituye directamente las composiciones y presiones; el núcleo conserva sus verificaciones físicas internas.
 
 - Optimización didáctica: `ui/optimization_theory.py` desarrolla balances/transporte, cuadrática, selección de raíz, J y derivadas; `ui/optimization_results.py` muestra sustituciones y gráficas. `core/optimization_report.py` obtiene coeficientes y derivadas del modelo SymPy compartido y comprueba raíces. Caso convencional usa θ; personalizados usan φ y restricciones sobre θ, sin prometer inversa ni exhaustividad. Se mantienen sensibilidad y cascadas.

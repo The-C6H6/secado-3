@@ -10,13 +10,7 @@ from core.units import convert_flow
 from ui.exports import export_csv,export_excel
 from core.notation import TEXT
 
-TABLE_LABELS={'theta':'θ definido','phi':'φ = NP/NF','y_pa':'yPA [fracción]','x_ra':'xRA [fracción]','alpha_ab':'α efectivo','n_p':'NP [lbmol/h]','n_a':'NA [lbmol/h]','area':'Área [ft²]','n_r':'NR [lbmol/h]','n_b':'NB [lbmol/h]','recovery':'Recuperación A','objective':'J [lbmol/h]','dp_a':'ΔpA [psia]','dp_b':'ΔpB [psia]','residual':'Residuo máximo','status':'Estado','branch':'Rama','evaluations':'Evaluaciones','method':'Método','n_f':'NF [lbmol/h]','z':'z alimentación','area_b':'Área por B [ft²]'}
-TABLE_LABELS.update({k:TEXT[k]+suffix for keys,suffix in [
-    (('n_f','n_p','n_r','n_a','n_b'),' [lbmol/h]'),
-    (('z','y_pa','x_ra'),' [fracción]'),(('area','area_b'),' [ft²]'),
-    (('p_r','p_p','dp_a','dp_b'),' [psia]'),(('alpha_ab',),' [adimensional]')]
-    for k in keys})
-TABLE_LABELS['phi']='φ = N_P/N_F'
+from ui.table_schema import TABLE_LABELS,display_frame
 
 def initialize():
     f,m=preset('Aula')
@@ -37,25 +31,7 @@ def dirty():
     st.session_state.dirty=True
 
 def table(rows,key=None):
-    frame=pd.DataFrame(rows).drop(columns=['dp_a','dp_b','area_b','method'],errors='ignore')
-    show_index='stage' in frame
-    if show_index:
-        frame=frame.set_index('stage').rename_axis(None)
-        frame=frame.drop(columns=['residual','evaluations','status'],errors='ignore')
-    labels=dict(TABLE_LABELS)
-    flow_unit=st.session_state.get('display_flow','lbmol/h')
-    area_unit=st.session_state.get('display_area','ft²')
-    for column in ('n_f','n_p','n_r','n_a','n_b','objective'):
-        if column in frame:
-            frame[column]=frame[column]*convert_flow(1,'lbmol/h',flow_unit)
-            labels[column]=labels[column].replace('lbmol/h',flow_unit)
-    for column in ('area','area_b'):
-        if column in frame and area_unit=='m²':
-            frame[column]=frame[column]*.3048**2
-            labels[column]=labels[column].replace('ft²','m²')
-    first=['theta','y_pa','x_ra','alpha_ab','n_p','n_a','area','phi','branch','status']
-    columns=[c for c in first if c in frame]+[c for c in frame if c not in first]
-    display=frame[columns].rename(columns=labels)
+    display,show_index=display_frame(rows,st.session_state.get('display_flow','lbmol/h'),st.session_state.get('display_area','ft²'))
     precision=int(st.session_state.get('display_precision',6))
     formats={c:f'{{:.{precision}f}}' for c in display.select_dtypes('number').columns}
     st.dataframe(display.style.format(formats,na_rep='—'),hide_index=not show_index,width='stretch',key=key)
@@ -71,7 +47,11 @@ def exports():
     if 'optimum' in s:
         tables['optimización']=[asdict(s.optimum.stage)]
     if 'cascade_result' in s:
-        tables['cascada']=[asdict(v) for v in s.cascade_result.stages]
+        result=s.cascade_result
+        tables['cascada']=[dict(asdict(v),stage=i,p_r=f.p_r,p_p=f.p_p,
+            cumulative_recovery=v.n_a/(s.feed.n_f*s.feed.z),
+            cumulative_area=sum(stage.area for stage in result.stages[:i]))
+            for i,(v,f) in enumerate(zip(result.stages,result.feeds),1)]
     metadata=dict(run_id=s.run_id,model_version='0.1.0',preset=s.preset_name,**asdict(s.feed),**asdict(s.membrane),cut=s.cut.expression,units='lbmol/h; ft; ft²; psia',criterion='J=NP(y-z)',status='histórico desactualizado' if s.dirty else 'vigente')
     metadata['inputs_modified']=s.inputs_modified
     metadata['optimization']=json.dumps(s.get('optimum_context',{}),ensure_ascii=False)
@@ -87,6 +67,8 @@ def exports():
     metadata['component_b']=s.component_b
     metadata['solver']=asdict(s.solver_config)
     metadata['method']=s.active_method
+    for key,default in [('display_flow','lbmol/h'),('display_area','ft²'),('display_precision',6)]:
+        metadata[key]=s.get(key,default)
     csv_rows=[dict(r,run_id=s.run_id,model_version='0.1.0',units='lbmol/h; ft²; psia',cut=s.cut.expression,feed=str(asdict(s.feed)),membrane=str(asdict(s.membrane))) for r in s.results]
     st.download_button('Descargar resultados CSV',export_csv(csv_rows),file_name=f'membranas-{s.run_id}.csv',mime='text/csv')
     st.download_button('Descargar informe Excel',export_excel(tables,metadata),file_name=f'membranas-{s.run_id}.xlsx',mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')
