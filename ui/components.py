@@ -37,7 +37,7 @@ def dirty():
     st.session_state.dirty=True
 
 def table(rows,key=None):
-    frame=pd.DataFrame(rows).drop(columns=['dp_a','dp_b','area_b'],errors='ignore')
+    frame=pd.DataFrame(rows).drop(columns=['dp_a','dp_b','area_b','method'],errors='ignore')
     show_index='stage' in frame
     if show_index:
         frame=frame.set_index('stage').rename_axis(None)

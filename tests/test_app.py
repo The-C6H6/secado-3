@@ -18,7 +18,7 @@ def test_main_workings_are_not_equality_checks():
     assert not at.exception
     assert any('Desarrollo de la etapa' in e.value for e in at.subheader)
     cascade_table=next(frame for frame in at.dataframe if 'cumulative_area' in frame.value.columns)
-    assert {'Residuo máximo','Evaluaciones','Estado','stage'}.isdisjoint(cascade_table.value.columns)
+    assert {'Residuo máximo','Evaluaciones','Estado','stage','Método'}.isdisjoint(cascade_table.value.columns)
     assert list(cascade_table.value.index)==[1,2,3]
     assert all('A_M,B [ft²]' not in frame.value.columns for frame in at.dataframe)
 
