@@ -9,4 +9,4 @@ __pycache__/
 artifacts/
 .playwright-mcp/
 AGENTS.md
-.CALCULOS/*
+/CALCULOS/
