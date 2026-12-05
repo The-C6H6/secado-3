@@ -57,7 +57,7 @@ def render(feed,membrane):
     st.write(f'**Estado: {result.status}.** Etapas calculadas: {len(result.stages)}. Pureza final: {result.product_purity:.4%}. Flujo final: {result.product_flow:,.6f} lbmol/h.')
     st.write(f'Recuperación global A: {result.recovery:.4%} · Área total: {result.total_area:,.3f} ft² · J global: {result.global_objective:.6f} lbmol/h')
     st.caption('J global usa la composición de la alimentación inicial; no es la suma de los objetivos de cada etapa.')
-    st.info('Recompresión y acondicionamiento sin pérdida de moles ni cambio de composición. Trabajo y costo no calculados.' if config.recompress else 'Sin recompresión: se verifica que cada presión de entrada sea compatible con el permeado previo.')
+    st.info('Recompresión y acondicionamiento sin pérdida de moles ni cambio de composición.' if config.recompress else 'Sin recompresión: se verifica que cada presión de entrada sea compatible con el permeado previo.')
     if not result.stages:return
     rows=[]
     for i,(v,f) in enumerate(zip(result.stages,result.feeds),1):
